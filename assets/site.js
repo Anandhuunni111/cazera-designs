@@ -59,3 +59,50 @@ function fill() {
 }
 fill();
 }
+
+// the hero robot: head turns and eyes look toward the pointer (or a touch); blinks; looks around when left alone; a click or tap makes it wave
+{
+const bot = document.getElementById('bot');
+if (bot) {
+  const head = document.getElementById('botHead'), eyes = document.getElementById('botEyes');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let tx = 0, ty = 0, x = 0, y = 0, last = 0, raf = 0;
+  const aim = (cx, cy) => {
+    const r = bot.getBoundingClientRect();
+    const ox = r.left + r.width / 2, oy = r.top + r.height * 0.32;
+    tx = Math.max(-1, Math.min(1, (cx - ox) / (innerWidth * 0.45)));
+    ty = Math.max(-1, Math.min(1, (cy - oy) / (innerHeight * 0.5)));
+    last = performance.now();
+    if (!raf) raf = requestAnimationFrame(step);
+  };
+  const step = () => {
+    x += (tx - x) * 0.14; y += (ty - y) * 0.14;
+    head.style.transform = `translate(${x * 14}px, ${y * 8}px) rotate(${x * 9}deg)`;
+    eyes.style.transform = `translate(${x * 30}px, ${y * 20}px)`;
+    raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.002 ? requestAnimationFrame(step) : 0;
+  };
+  if (!still) {
+    addEventListener('pointermove', e => aim(e.clientX, e.clientY), { passive: true });
+    addEventListener('touchstart', e => { const t = e.touches[0]; if (t) aim(t.clientX, t.clientY); }, { passive: true });
+    // look around when nobody moves the pointer for a while
+    setInterval(() => {
+      if (performance.now() - last < 2500 || document.hidden) return;
+      tx = Math.random() * 1.6 - 0.8; ty = Math.random() * 0.8 - 0.4;
+      if (!raf) raf = requestAnimationFrame(step);
+    }, 2200);
+    // blink every few seconds, sometimes twice
+    const blink = () => {
+      bot.classList.add('is-blink');
+      setTimeout(() => bot.classList.remove('is-blink'), 130);
+      if (Math.random() < 0.25) setTimeout(() => { bot.classList.add('is-blink'); setTimeout(() => bot.classList.remove('is-blink'), 130); }, 260);
+      setTimeout(blink, 2600 + Math.random() * 3200);
+    };
+    setTimeout(blink, 1800);
+  }
+  // a click or tap: happy eyes and a wave
+  bot.addEventListener('click', () => {
+    bot.classList.add('is-happy');
+    clearTimeout(bot._t); bot._t = setTimeout(() => bot.classList.remove('is-happy'), 1400);
+  });
+}
+}

@@ -60,3 +60,27 @@
 
 /* the inner pages' hero drawings show whole on the surface tone */
 .hero:not(.ground-inverse) .hero__media img { object-fit: contain; background: var(--p-surface); }
+
+/* the hero robot: floats over the grid ground, its head and eyes follow the pointer (assets/site.js) */
+.hero__bot { display: grid; place-items: center; background: none; overflow: visible; }
+.bot { width: 100%; max-width: 560px; height: auto; max-height: 100%; overflow: visible; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bot g { transform-box: fill-box; }
+.bot__float { animation: botFloat 4.5s ease-in-out infinite; transform-box: view-box; }
+.bot__shadow { animation: botShadow 4.5s ease-in-out infinite; transform-origin: 300px 662px; transform-box: view-box; }
+.bot__head { transform-origin: 50% 100%; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.bot__eyes { transform-origin: 50% 50%; transition: transform .18s ease-out; }
+.bot__eye { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .09s ease-in; }
+.bot.is-blink .bot__eye { transform: scaleY(.08); }
+.bot__happy { opacity: 0; }
+.bot.is-happy .bot__eye { opacity: 0; }
+.bot.is-happy .bot__happy { opacity: 1; }
+.bot__arm { transform-origin: 50% 10%; transition: transform .4s cubic-bezier(.3,1.6,.5,1); }
+.bot.is-happy .bot__arm--r { transform: rotate(-38deg); }
+.bot.is-happy .bot__arm--l { transform: rotate(14deg); }
+.bot__led, .bot__ledglow, .bot__core { animation: botLed 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes botFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
+@keyframes botShadow { 0%, 100% { transform: scale(1); opacity: .55; } 50% { transform: scale(.86); opacity: .35; } }
+@keyframes botLed { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@media (max-width: 1023px) { .hero__bot { min-height: 360px; } .bot { max-width: 380px; } }
+@media (max-width: 639px) { .hero__bot { min-height: 300px; } .bot { max-width: 300px; } }
+@media (prefers-reduced-motion: reduce) { .bot__float, .bot__shadow, .bot__led, .bot__ledglow, .bot__core { animation: none; } .bot__head, .bot__eyes { transition: none; } }

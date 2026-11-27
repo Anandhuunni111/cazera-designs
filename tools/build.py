@@ -170,12 +170,49 @@ home = head("Cazera Designs: websites, SEO and digital marketing for growing bus
         <p class="hero__lead">We design and build your website, then bring in customers through Google search and paid ads. Built on WordPress, Shopify or Next.js, live in <span data-assumed>3 to 5 weeks</span>.</p>
         <div class="btn-row"><a class="btn btn--primary" href="contact.html#quote">Get a free quote{ARROW}</a><a class="btn btn--secondary" href="services.html">See the services</a></div>
       </div>
-      <div class="hero__media span-6 start-7">
-        <img src="assets/img/hero-work.svg" alt="A client website in a browser window beside its listing at the top of Google search" fetchpriority="high" data-source="illustration" data-subject="the studio's website and search work">
-        <div class="ly-float">
-          <div class="ly-float__row"><span class="ly-live">Free</span><span>30 minutes</span></div>
-          <div class="ly-float__title">A call to plan your website and search</div>
-        </div>
+      <div class="hero__media hero__bot span-6 start-7">
+        <svg class="bot" id="bot" viewBox="0 0 600 720" role="img" aria-label="Cazera's robot assistant, watching your pointer">
+          <defs>
+            <linearGradient id="bShell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e9e9ec"/><stop offset="1" stop-color="#b9bbc2"/></linearGradient>
+            <linearGradient id="bShell2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f7f9"/><stop offset="1" stop-color="#c4c6cc"/></linearGradient>
+            <linearGradient id="bScreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1b1f"/><stop offset="1" stop-color="#060607"/></linearGradient>
+            <radialGradient id="bGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff3b41" stop-opacity=".9"/><stop offset="1" stop-color="#d7141a" stop-opacity="0"/></radialGradient>
+            <radialGradient id="bEye" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#ffe9ea"/><stop offset="1" stop-color="#ff9aa0"/></radialGradient>
+            <filter id="bBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+          </defs>
+          <ellipse class="bot__shadow" cx="300" cy="662" rx="130" ry="18" fill="#000" opacity=".55" filter="url(#bBlur)"/>
+          <g class="bot__float">
+            <g class="bot__body">
+              <path d="M190 470c0-50 40-86 110-86s110 36 110 86v70c0 52-48 86-110 86s-110-34-110-86z" fill="url(#bShell2)"/>
+              <path d="M214 480c0-36 34-62 86-62s86 26 86 62v40c0 40-38 66-86 66s-86-26-86-66z" fill="#0d0d0f"/>
+              <circle class="bot__core" cx="300" cy="500" r="26" fill="url(#bGlow)"/>
+              <circle cx="300" cy="500" r="11" fill="#ff4a50"/>
+              <g class="bot__arm bot__arm--l"><path d="M196 470c-34 8-56 40-52 78 2 16 22 18 28 4 6-20 16-38 34-48z" fill="url(#bShell)"/></g>
+              <g class="bot__arm bot__arm--r"><path d="M404 470c34 8 56 40 52 78-2 16-22 18-28 4-6-20-16-38-34-48z" fill="url(#bShell)"/></g>
+            </g>
+            <rect x="276" y="352" width="48" height="44" rx="12" fill="#2a2a2f"/>
+            <g class="bot__head" id="botHead">
+              <line x1="300" y1="92" x2="300" y2="44" stroke="#c4c6cc" stroke-width="8" stroke-linecap="round"/>
+              <circle class="bot__led" cx="300" cy="36" r="15" fill="#d7141a"/>
+              <circle class="bot__ledglow" cx="300" cy="36" r="34" fill="url(#bGlow)"/>
+              <rect x="112" y="186" width="44" height="96" rx="22" fill="#b9bbc2"/>
+              <rect x="444" y="186" width="44" height="96" rx="22" fill="#b9bbc2"/>
+              <rect x="128" y="86" width="344" height="282" rx="120" fill="url(#bShell)"/>
+              <rect x="160" y="128" width="280" height="200" rx="92" fill="url(#bScreen)"/>
+              <path d="M196 150c40-14 120-16 180-4" stroke="#fff" stroke-opacity=".12" stroke-width="10" stroke-linecap="round" fill="none"/>
+              <g class="bot__face" id="botFace">
+                <g class="bot__eyes" id="botEyes">
+                  <rect class="bot__eye" x="208" y="190" width="56" height="74" rx="26" fill="url(#bEye)"/>
+                  <rect class="bot__eye" x="336" y="190" width="56" height="74" rx="26" fill="url(#bEye)"/>
+                  <path class="bot__happy" d="M210 236q26-34 52 0M338 236q26-34 52 0" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none"/>
+                </g>
+                <ellipse cx="200" cy="286" rx="18" ry="9" fill="#d7141a" opacity=".55"/>
+                <ellipse cx="400" cy="286" rx="18" ry="9" fill="#d7141a" opacity=".55"/>
+                <path class="bot__mouth" d="M282 292q18 14 36 0" stroke="#fff" stroke-opacity=".85" stroke-width="7" stroke-linecap="round" fill="none"/>
+              </g>
+            </g>
+          </g>
+        </svg>
       </div>
     </div></div>
   </section>

@@ -84,3 +84,25 @@
 @media (max-width: 1023px) { .hero__bot { min-height: 360px; } .bot { max-width: 380px; } }
 @media (max-width: 639px) { .hero__bot { min-height: 300px; } .bot { max-width: 300px; } }
 @media (prefers-reduced-motion: reduce) { .bot__float, .bot__shadow, .bot__led, .bot__ledglow, .bot__core { animation: none; } .bot__head, .bot__eyes { transition: none; } }
+
+/* the walking buddy: a small robot that walks the foot of the screen after the pointer, jumps and says hello (assets/site.js) */
+.buddy { position: fixed; left: 0; bottom: calc(var(--bar, 0px) + 10px); z-index: 29; width: 64px; height: 80px; pointer-events: none; will-change: transform; }
+.buddy__in { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.buddy svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: auto; cursor: pointer; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
+.buddy.is-left svg { transform: scaleX(-1); }
+.buddy__legs path { transform-box: fill-box; transform-origin: 50% 0; }
+.buddy.is-walk .buddy__leg--a { animation: legA .36s linear infinite; }
+.buddy.is-walk .buddy__leg--b { animation: legA .36s linear infinite reverse; }
+.buddy.is-walk .buddy__in { animation: bob .18s ease-in-out infinite alternate; }
+.buddy.is-jump .buddy__in { animation: jump .62s cubic-bezier(.3,.7,.4,1); }
+.buddy__eye { transform-box: fill-box; transform-origin: 50% 50%; }
+.buddy.is-blink .buddy__eye { transform: scaleY(.1); }
+.buddy__say { position: absolute; bottom: 86px; left: 50%; transform: translateX(-50%) scale(.6); transform-origin: 50% 100%; opacity: 0; transition: opacity .2s, transform .25s cubic-bezier(.3,1.6,.5,1); white-space: nowrap; background: var(--p-ink); color: #fff; font: 500 14px/1 var(--font-text); padding: 9px 12px; border-radius: 12px; pointer-events: none; }
+.buddy__say::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--p-ink); }
+.buddy.is-say .buddy__say { opacity: 1; transform: translateX(-50%) scale(1); }
+@keyframes legA { 0% { transform: rotate(24deg); } 50% { transform: rotate(-24deg); } 100% { transform: rotate(24deg); } }
+@keyframes bob { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+@keyframes jump { 0% { transform: scale(1.1, .86); } 25% { transform: translateY(-58px) scale(.94, 1.08); } 55% { transform: translateY(-64px) rotate(-6deg); } 85% { transform: translateY(0) scale(1.08, .9); } 100% { transform: none; } }
+@media (max-width: 639px) { .buddy { width: 52px; height: 64px; } .buddy__say { bottom: 70px; } }
+@media (prefers-reduced-motion: reduce) { .buddy { display: none; } }
+@media print { .buddy { display: none; } }

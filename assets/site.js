@@ -106,3 +106,58 @@ if (bot) {
   });
 }
 }
+
+// the walking buddy: walks the foot of the screen after the pointer (or a tap), jumps when you stop, says hello
+{
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const b = document.createElement('div');
+  b.className = 'buddy';
+  b.setAttribute('aria-hidden', 'true');
+  b.innerHTML = `<div class="buddy__say">Hello! 👋</div><div class="buddy__in"><svg viewBox="0 0 64 80">
+    <g class="buddy__legs"><path class="buddy__leg--a" d="M25 60h5v14a2.5 2.5 0 0 1-5 0z" fill="#b9bbc2"/><path class="buddy__leg--b" d="M34 60h5v14a2.5 2.5 0 0 1-5 0z" fill="#9a9ca3"/></g>
+    <rect x="17" y="40" width="30" height="24" rx="11" fill="#e9e9ec"/><circle cx="32" cy="52" r="4" fill="#d7141a"/>
+    <line x1="32" y1="9" x2="32" y2="3" stroke="#b9bbc2" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="3" r="3.2" fill="#d7141a"/>
+    <rect x="8" y="9" width="48" height="34" rx="15" fill="#f4f4f6"/><rect x="5" y="20" width="5" height="12" rx="2.5" fill="#b9bbc2"/><rect x="54" y="20" width="5" height="12" rx="2.5" fill="#b9bbc2"/>
+    <rect x="13" y="14" width="38" height="24" rx="11" fill="#0d0d0f"/>
+    <rect class="buddy__eye" x="21" y="20" width="7" height="10" rx="3.5" fill="#fff"/><rect class="buddy__eye" x="36" y="20" width="7" height="10" rx="3.5" fill="#fff"/>
+    <path d="M29 33q3 2.4 6 0" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  </svg></div>`;
+  document.body.appendChild(b);
+  const say = b.querySelector('.buddy__say');
+  const W = () => b.offsetWidth;
+  let x = 24, target = 24, moved = 0, stopT = 0, sayT = 0;
+  const lines = ['Hello! 👋', 'Need a website?', 'Hi there!', 'Ask me anything!', 'Let’s grow your business'];
+  const talk = (text, ms = 2200) => { say.textContent = text; b.classList.add('is-say'); clearTimeout(sayT); sayT = setTimeout(() => b.classList.remove('is-say'), ms); };
+  const jump = () => { b.classList.remove('is-jump'); void b.offsetWidth; b.classList.add('is-jump'); };
+  b.addEventListener('animationend', e => { if (e.animationName === 'jump') b.classList.remove('is-jump'); });
+  const follow = cx => {
+    target = Math.max(8, Math.min(innerWidth - W() - 8, cx - W() / 2));
+    moved = performance.now();
+    clearTimeout(stopT);
+    stopT = setTimeout(() => { if (Math.abs(target - x) < 4) { jump(); if (Math.random() < .35) talk(lines[Math.floor(Math.random() * lines.length)]); } }, 900);
+  };
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') follow(e.clientX); }, { passive: true });
+  addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && !b.contains(e.target)) follow(e.clientX); }, { passive: true });
+  // walk: ease toward the target at a walking pace, face the way it goes
+  const tick = () => {
+    const d = target - x, step = Math.max(-4.2, Math.min(4.2, d * 0.08));
+    if (Math.abs(d) > 1.5) { x += step; b.classList.add('is-walk'); b.classList.toggle('is-left', d < 0); }
+    else b.classList.remove('is-walk');
+    b.style.transform = `translateX(${x}px)`;
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  // a tap or click: jump and say hello out loud
+  b.querySelector('svg').addEventListener('click', () => {
+    jump(); talk('Hello! 👋 Need a website?', 2600);
+    try { const u = new SpeechSynthesisUtterance('Hello! Need a website?'); u.pitch = 1.6; u.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (_) {}
+  });
+  // blink now and then
+  const blink = () => { b.classList.add('is-blink'); setTimeout(() => b.classList.remove('is-blink'), 120); setTimeout(blink, 2500 + Math.random() * 3000); };
+  setTimeout(blink, 1500);
+  // walk in and greet on arrival
+  target = Math.min(innerWidth * 0.18, innerWidth - 80);
+  setTimeout(() => { jump(); talk('Hello! 👋', 2400); }, 1400);
+  addEventListener('resize', () => { target = Math.min(target, innerWidth - W() - 8); });
+}
+}

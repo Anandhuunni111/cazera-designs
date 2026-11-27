@@ -97,8 +97,8 @@
 .buddy.is-jump .buddy__in { animation: jump .62s cubic-bezier(.3,.7,.4,1); }
 .buddy__eye { transform-box: fill-box; transform-origin: 50% 50%; }
 .buddy.is-blink .buddy__eye { transform: scaleY(.1); }
-.buddy__say { position: absolute; bottom: 86px; left: 50%; transform: translateX(-50%) scale(.6); transform-origin: 50% 100%; opacity: 0; transition: opacity .2s, transform .25s cubic-bezier(.3,1.6,.5,1); white-space: nowrap; background: var(--p-ink); color: #fff; font: 500 14px/1 var(--font-text); padding: 9px 12px; border-radius: 12px; pointer-events: none; }
-.buddy__say::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--p-ink); }
+.buddy__say { position: absolute; bottom: 86px; left: 50%; transform: translateX(-50%) scale(.6); transform-origin: 50% 100%; opacity: 0; transition: opacity .2s, transform .25s cubic-bezier(.3,1.6,.5,1); white-space: nowrap; background: var(--p-accent); color: #fff; box-shadow: 0 6px 16px rgba(0,0,0,.25); font: 500 14px/1 var(--font-text); padding: 9px 12px; border-radius: 12px; pointer-events: none; }
+.buddy__say::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--p-accent); }
 .buddy.is-say .buddy__say { opacity: 1; transform: translateX(-50%) scale(1); }
 @keyframes legA { 0% { transform: rotate(24deg); } 50% { transform: rotate(-24deg); } 100% { transform: rotate(24deg); } }
 @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-3px); } }

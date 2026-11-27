@@ -109,6 +109,18 @@ if (bot) {
 
 
 
+// the robot's moods: idle, happy, surprised, love, sleepy, sad. Each blends in; a timed mood falls back to idle.
+const Mood = (() => {
+  const t = new WeakMap();
+  return {
+    get: el => el.getAttribute('data-mood') || 'idle',
+    set(el, m, ms) {
+      if (!el) return; el.setAttribute('data-mood', m); clearTimeout(t.get(el));
+      if (ms) t.set(el, setTimeout(() => el.setAttribute('data-mood', 'idle'), ms));
+    }
+  };
+})();
+
 // the robot's voice: ElevenLabs clips (voice "Emma"), with the browser voice as a fallback
 const VOICE = {
   hello: 'https://cdn.creativeclaw.co/u/313fe69c/audio/fd1319de-4f3d-4956-b028-e14a8c93fb15.mp3',
@@ -122,7 +134,10 @@ const Voice = (() => {
   return { play(key) {
     try { if (cur) { cur.pause(); cur.currentTime = 0; } } catch (_) {}
     const a = new Audio(VOICE[key]); cur = a; a.volume = 0.9;
-    a.play().catch(() => tts(FALLBACK[key]));
+    const talking = on => document.querySelectorAll('.robo').forEach(r => r.classList.toggle('is-talking', on));
+    a.addEventListener('playing', () => talking(true));
+    a.addEventListener('ended', () => talking(false)); a.addEventListener('pause', () => talking(false));
+    a.play().catch(() => { talking(true); setTimeout(() => talking(false), 2600); tts(FALLBACK[key]); });
   } };
 })();
 
@@ -138,6 +153,7 @@ if (bot) {
   let t = 0;
   bot.addEventListener('click', () => {
     say.textContent = 'Hi there! 👋 I’m the Cazera robot';
+    Mood.set(bot, 'happy', 3200);
     box.classList.add('is-say'); bot.classList.remove('is-jump'); void bot.offsetWidth; bot.classList.add('is-jump');
     clearTimeout(t); t = setTimeout(() => box.classList.remove('is-say'), 3200);
     Voice.play('hello');
@@ -183,7 +199,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const b = document.createElement('div');
 b.className = 'buddy';
 b.setAttribute('aria-hidden', 'true');
-b.innerHTML = `<div class="buddy__say"></div><div class="buddy__in"><svg viewBox="0 0 600 720">
+b.innerHTML = `<div class="buddy__say"></div><div class="buddy__in"><svg class="robo" data-mood="idle" viewBox="0 0 600 720">
   <defs>
     <linearGradient id="mShell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e9e9ec"/><stop offset="1" stop-color="#b9bbc2"/></linearGradient>
     <linearGradient id="mShell2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f7f9"/><stop offset="1" stop-color="#c4c6cc"/></linearGradient>
@@ -202,13 +218,23 @@ b.innerHTML = `<div class="buddy__say"></div><div class="buddy__in"><svg viewBox
     <rect x="112" y="186" width="44" height="96" rx="22" fill="#b9bbc2"/><rect x="444" y="186" width="44" height="96" rx="22" fill="#b9bbc2"/>
     <rect x="128" y="86" width="344" height="282" rx="120" fill="url(#mShell)"/>
     <rect x="160" y="128" width="280" height="200" rx="92" fill="#0b0b0d"/>
-    <g class="buddy__eyes">
-      <rect class="bot__eye" x="208" y="190" width="56" height="74" rx="26" fill="url(#mEye)"/>
-      <rect class="bot__eye" x="336" y="190" width="56" height="74" rx="26" fill="url(#mEye)"/>
-      <path class="bot__happy" d="M210 236q26-34 52 0M338 236q26-34 52 0" stroke="#fff" stroke-width="14" stroke-linecap="round" fill="none"/>
-    </g>
-    <ellipse cx="200" cy="286" rx="18" ry="9" fill="#d7141a" opacity=".6"/><ellipse cx="400" cy="286" rx="18" ry="9" fill="#d7141a" opacity=".6"/>
-    <path d="M282 292q18 14 36 0" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"/>
+<g class="buddy__eyes">
+  <rect class="bot__eye r-eye r-eye--l" x="208" y="190" width="56" height="74" rx="26" fill="url(#mEye)"/>
+  <rect class="bot__eye r-eye r-eye--r" x="336" y="190" width="56" height="74" rx="26" fill="url(#mEye)"/>
+  <circle class="r-shine" cx="226" cy="208" r="8" fill="#fff"/><circle class="r-shine" cx="354" cy="208" r="8" fill="#fff"/>
+  <path class="bot__happy r-happy" d="M210 236q26-34 52 0M338 236q26-34 52 0" stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none"/>
+  <path class="r-love" d="M236 250c-18-12-30-22-30-36 0-9 7-16 16-16 6 0 11 3 14 8 3-5 8-8 14-8 9 0 16 7 16 16 0 14-12 24-30 36zM364 250c-18-12-30-22-30-36 0-9 7-16 16-16 6 0 11 3 14 8 3-5 8-8 14-8 9 0 16 7 16 16 0 14-12 24-30 36z" fill="#ff3b41"/>
+</g>
+<g class="r-brows"><rect class="r-brow r-brow--l" x="210" y="160" width="52" height="10" rx="5" fill="#fff"/><rect class="r-brow r-brow--r" x="338" y="160" width="52" height="10" rx="5" fill="#fff"/></g>
+<ellipse class="r-cheek" cx="200" cy="286" rx="18" ry="9" fill="#d7141a"/><ellipse class="r-cheek" cx="400" cy="286" rx="18" ry="9" fill="#d7141a"/>
+<g class="r-mouth">
+  <path class="r-m r-m--smile" d="M280 290q20 16 40 0" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <path class="r-m r-m--grin" d="M274 286h52q0 26-26 26t-26-26z" fill="#fff"/>
+  <ellipse class="r-m r-m--o" cx="300" cy="298" rx="11" ry="13" fill="#fff"/>
+  <path class="r-m r-m--flat" d="M286 296h28" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  <ellipse class="r-m r-m--talk" cx="300" cy="296" rx="16" ry="10" fill="#fff"/>
+</g>
+<g class="r-zzz" fill="#fff" font-family="Figtree,Arial,sans-serif" font-weight="700"><text x="420" y="120" font-size="34">z</text><text x="448" y="88" font-size="26">z</text><text x="470" y="62" font-size="20">z</text></g>
   </g>
 </svg></div>`;
 document.body.appendChild(b);
@@ -236,16 +262,27 @@ const aim = (cx, cy) => {
 addEventListener('pointermove', e => aim(e.clientX, e.clientY), { passive: true });
 addEventListener('pointerdown', e => { if (!b.contains(e.target)) aim(e.clientX, e.clientY); }, { passive: true });
 addEventListener('resize', () => { tx = clampX(tx); ty = clampY(ty); });
-let walking = false;
+let walking = false, vx = 0, vy = 0, lean = 0, ex = 0, ey = 0;
+const svgEl = b.querySelector('svg');
 const tick = () => {
-  const dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy);
-  const speed = game ? 9 : 5.5;
-  if (d > 2) { const s = still ? d : Math.min(speed, d * 0.12 + 1); x += dx / d * s; y += dy / d * s; if (Math.abs(dx) > 2) b.classList.toggle('is-left', dx < 0); if (!walking) { walking = true; b.classList.add('is-walk'); } }
-  else if (walking) { walking = false; b.classList.remove('is-walk'); }
+  // a soft spring: it speeds up, glides and settles instead of snapping
+  const k = game ? 0.05 : 0.028, damp = game ? 0.8 : 0.84;
+  vx = (vx + (tx - x) * k) * damp; vy = (vy + (ty - y) * k) * damp;
+  if (still) { x = tx; y = ty; vx = vy = 0; } else { x += vx; y += vy; }
+  const sp = Math.hypot(vx, vy);
+  if (sp > 0.35) { if (Math.abs(vx) > 0.3) b.classList.toggle('is-left', vx < 0); if (!walking) { walking = true; b.classList.add('is-walk'); } }
+  else if (walking && sp < 0.15) { walking = false; b.classList.remove('is-walk'); }
+  b.style.setProperty('--step', Math.max(0.22, 0.5 - sp * 0.03).toFixed(2) + 's');
+  lean += (Math.max(-9, Math.min(9, vx * 1.4)) - lean) * 0.12;
+  svgEl.style.transform = `rotate(${lean.toFixed(2)}deg)`;
   b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
   const r = { x: x + size().w / 2, y: y + size().h * 0.3 };
   const flip = b.classList.contains('is-left') ? -1 : 1;
-  eyes.style.transform = `translate(${(Math.max(-1, Math.min(1, (px - r.x) / 300)) * 30 * flip).toFixed(1)}px, ${(Math.max(-1, Math.min(1, (py - r.y) / 300)) * 20).toFixed(1)}px)`;
+  ex += ((Math.max(-1, Math.min(1, (px - r.x) / 300)) * 30 * flip) - ex) * 0.15;
+  ey += ((Math.max(-1, Math.min(1, (py - r.y) / 300)) * 20) - ey) * 0.15;
+  eyes.style.transform = `translate(${ex.toFixed(1)}px, ${ey.toFixed(1)}px)`;
+  // close to the pointer and resting: a happy face
+  if (!game && Mood.get(svgEl) === 'idle' && Math.hypot(px - r.x, py - r.y) < 140 && sp < 0.3) Mood.set(svgEl, 'happy', 1600);
   if (game) Game.step(x + size().w / 2, y + size().h / 2);
   requestAnimationFrame(tick);
 };
@@ -253,13 +290,14 @@ requestAnimationFrame(tick);
 if (!still) { const blink = () => { b.classList.add('is-blink'); setTimeout(() => b.classList.remove('is-blink'), 120); setTimeout(blink, 2600 + Math.random() * 3000); }; setTimeout(blink, 1500); }
 b.querySelector('svg').addEventListener('click', () => {
   if (game) return;
-  jump(); b.classList.add('is-happy'); setTimeout(() => b.classList.remove('is-happy'), 1400);
+  jump(); Mood.set(svgEl, 'happy', 2400);
   talk('Hi there! 👋 Need a website?', 3200);
   Voice.play('hello');
 });
 return {
   talk, jump,
-  happy() { b.classList.add('is-happy'); setTimeout(() => b.classList.remove('is-happy'), 1600); },
+  happy() { Mood.set(svgEl, 'happy', 2200); },
+  mood(m, ms) { Mood.set(svgEl, m, ms); },
   setGame(on) { game = on; b.classList.toggle('is-game', on); show(visible); if (on) { const { w, h } = size(); x = clampX(innerWidth / 2 - w / 2); y = clampY(innerHeight / 2 - h / 2); tx = x; ty = y; } }
 };
 })();
@@ -270,8 +308,8 @@ const DUR = 30, GOAL = 10;
 let layer = null, sparks = [], score = 0, left = DUR, timer = 0, spawnT = 0, on = false;
 const ui = document.createElement('div');
 ui.className = 'game'; ui.hidden = true;
-ui.innerHTML = `<div class="game__hud" role="status" aria-live="polite"><span class="game__task">Task: catch <b>${GOAL}</b> sparks</span><span class="game__score">0</span><span class="game__time">${DUR}s</span><button type="button" class="game__x" aria-label="Stop the game">×</button></div>
-<div class="game__end" hidden><h2 class="game__title">You caught 0 sparks</h2><p class="game__msg"></p><div class="btn-row"><button type="button" class="btn btn--secondary game__again">Play again</button><a class="btn btn--primary" href="contact.html#quote">Get a free quote</a></div></div>`;
+ui.innerHTML = `<div class="game__hud" role="status" aria-live="polite"><span class="game__task">Task: catch <b>${GOAL}</b> sparks</span><span class="game__score">0</span><span class="game__time">${DUR}s</span><button type="button" class="game__x" aria-label="Close the game"><span aria-hidden="true">×</span> Close game</button></div>
+<div class="game__end" hidden><h2 class="game__title">You caught 0 sparks</h2><p class="game__msg"></p><div class="btn-row"><button type="button" class="btn btn--secondary game__again">Play again</button><a class="btn btn--primary" href="contact.html#quote">Get a free quote</a></div><button type="button" class="game__close">Close game</button></div>`;
 document.body.appendChild(ui);
 const $q = s => ui.querySelector(s);
 const spawn = () => {
@@ -293,7 +331,7 @@ const end = () => {
   $q('.game__title').textContent = `You caught ${score} spark${score === 1 ? '' : 's'}`;
   $q('.game__msg').textContent = won ? 'Task done! You and the robot make a fast team.' : `So close: ${GOAL - score} more next time.`;
   $q('.game__end').hidden = false; $q('.game__again').focus();
-  Robo.happy(); Robo.talk(won ? 'You did it! 🎉' : 'Good try! 🙌', 3000);
+  Robo.mood(won ? 'love' : 'sad', 2600); Robo.talk(won ? 'You did it! 🎉' : 'Good try! 🙌', 3000);
   if (won) Voice.play('win');
 };
 const start = () => {
@@ -306,6 +344,7 @@ const start = () => {
 };
 const stop = () => { on = false; clearInterval(timer); clearTimeout(spawnT); sparks.forEach(s => s.el.remove()); sparks = []; ui.hidden = true; document.documentElement.classList.remove('is-gaming'); Robo.setGame(false); };
 $q('.game__x').addEventListener('click', stop);
+$q('.game__close').addEventListener('click', stop);
 $q('.game__again').addEventListener('click', start);
 $q('.game__end .btn--primary').addEventListener('click', stop);
 addEventListener('keydown', e => { if (e.key === 'Escape' && !ui.hidden) stop(); });
@@ -320,7 +359,7 @@ return {
       if (Math.hypot(s.x - rx, s.y - ry) < 52) {
         sparks = sparks.filter(z => z !== s); score += s.v;
         s.el.classList.add('is-caught'); setTimeout(() => s.el.remove(), 320);
-        $q('.game__score').textContent = score; Blip(s.v > 1 ? 1320 : 880);
+        $q('.game__score').textContent = score; Blip(s.v > 1 ? 1320 : 880); Robo.mood(s.v > 1 ? 'love' : 'surprised', 600);
         if (score >= GOAL && score - s.v < GOAL) Robo.talk('Task done! Keep going ⭐', 1800);
       }
     }
@@ -335,4 +374,29 @@ btn.type = 'button'; btn.className = 'play-btn'; btn.setAttribute('data-play', '
 btn.innerHTML = '<span aria-hidden="true">🎮</span><span class="play-btn__t">Play with the robot</span>';
 btn.setAttribute('aria-label', 'Play a game with the robot');
 document.body.appendChild(btn);
+}
+
+// the hero robot's moods: happy under the pointer, sleepy when left alone, surprised when woken
+{
+const bot = document.getElementById('bot');
+if (bot && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let last = performance.now();
+  bot.addEventListener('pointerenter', () => Mood.set(bot, 'happy'));
+  bot.addEventListener('pointerleave', () => { if (Mood.get(bot) === 'happy') Mood.set(bot, 'idle'); });
+  const wake = () => { if (Mood.get(bot) === 'sleepy') Mood.set(bot, 'surprised', 900); last = performance.now(); };
+  addEventListener('pointermove', wake, { passive: true }); addEventListener('pointerdown', wake, { passive: true }); addEventListener('scroll', wake, { passive: true });
+  setInterval(() => { if (performance.now() - last > 14000 && Mood.get(bot) === 'idle') Mood.set(bot, 'sleepy'); }, 2000);
+  // a hello wave once, a moment after the page opens
+  setTimeout(() => Mood.set(bot, 'happy', 2200), 1200);
+}
+}
+// the walking robot sleeps too when nobody moves for a while
+{
+const r = document.querySelector('.buddy svg');
+if (r && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let last = performance.now();
+  const wake = () => { if (Mood.get(r) === 'sleepy') Mood.set(r, 'surprised', 900); last = performance.now(); };
+  addEventListener('pointermove', wake, { passive: true }); addEventListener('pointerdown', wake, { passive: true }); addEventListener('scroll', wake, { passive: true });
+  setInterval(() => { if (performance.now() - last > 14000 && Mood.get(r) === 'idle' && !document.documentElement.classList.contains('is-gaming')) Mood.set(r, 'sleepy'); }, 2000);
+}
 }

@@ -158,3 +158,73 @@
   .bgfx i:nth-child(n+11) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .bgfx i { animation: none; transition: none; } .spark { animation: none; } }
+
+/* ---- the robot's face: moods blend with soft transitions (data-mood on svg.robo, set by assets/site.js) ---- */
+.robo .r-eye { transform-box: fill-box; transform-origin: 50% 50%; --ex: 1; --ey: 1; --blink: 1; transform: translateY(var(--edy, 0px)) scale(var(--ex), calc(var(--ey) * var(--blink))); transition: transform .32s cubic-bezier(.34,1.4,.5,1), opacity .25s; }
+.bot.is-blink .r-eye, .buddy.is-blink .r-eye { --blink: .08; transition-duration: .08s; }
+.robo .r-shine { opacity: .55; transition: opacity .25s, transform .3s; transform-box: fill-box; transform-origin: 50% 50%; }
+.robo .r-happy, .robo .r-love, .robo .r-zzz { opacity: 0; transition: opacity .3s, transform .4s cubic-bezier(.34,1.4,.5,1); transform-box: fill-box; transform-origin: 50% 50%; }
+.robo .r-love { transform: scale(.4); }
+.robo .r-brow { opacity: .0; transform-box: fill-box; transform-origin: 50% 50%; transition: transform .35s cubic-bezier(.34,1.4,.5,1), opacity .3s; }
+.robo .r-cheek { opacity: .5; transition: opacity .4s; }
+.robo .r-m { opacity: 0; transform-box: fill-box; transform-origin: 50% 30%; transform: scale(.6); transition: opacity .22s, transform .32s cubic-bezier(.34,1.5,.5,1); }
+.robo .r-m--smile { opacity: 1; transform: none; }
+.robo .r-zzz text { animation: zz 2.4s ease-in-out infinite; }
+.robo .r-zzz text:nth-child(2) { animation-delay: .4s; }
+.robo .r-zzz text:nth-child(3) { animation-delay: .8s; }
+@keyframes zz { 0%, 100% { opacity: .2; transform: translateY(6px); } 50% { opacity: 1; transform: translateY(-6px); } }
+/* happy: arched eyes, a grin, warm cheeks */
+.robo[data-mood="happy"] .r-eye, .bot.is-happy .r-eye { opacity: 0; }
+.robo[data-mood="happy"] .r-shine, .bot.is-happy .r-shine { opacity: 0; }
+.robo[data-mood="happy"] .r-happy, .bot.is-happy .r-happy { opacity: 1; }
+.robo[data-mood="happy"] .r-cheek { opacity: .9; }
+.robo[data-mood="happy"] .r-m--smile { opacity: 0; transform: scale(.6); }
+.robo[data-mood="happy"] .r-m--grin { opacity: 1; transform: none; }
+/* surprised: wide eyes, raised brows, an O */
+.robo[data-mood="surprised"] .r-eye { --ex: 1.12; --ey: 1.18; }
+.robo[data-mood="surprised"] .r-brow { opacity: .9; transform: translateY(-16px); }
+.robo[data-mood="surprised"] .r-m--smile { opacity: 0; }
+.robo[data-mood="surprised"] .r-m--o { opacity: 1; transform: none; }
+/* love: heart eyes */
+.robo[data-mood="love"] .r-eye, .robo[data-mood="love"] .r-shine { opacity: 0; }
+.robo[data-mood="love"] .r-love { opacity: 1; transform: scale(1); animation: heart .7s ease-in-out infinite alternate; }
+.robo[data-mood="love"] .r-cheek { opacity: 1; }
+.robo[data-mood="love"] .r-m--smile { opacity: 0; }
+.robo[data-mood="love"] .r-m--grin { opacity: 1; transform: none; }
+@keyframes heart { to { transform: scale(1.12); } }
+/* sleepy: heavy lids, a flat mouth, floating z's */
+.robo[data-mood="sleepy"] .r-eye { --ey: .22; --edy: 18px; }
+.robo[data-mood="sleepy"] .r-shine { opacity: 0; }
+.robo[data-mood="sleepy"] .r-brow { opacity: .55; transform: translateY(14px); }
+.robo[data-mood="sleepy"] .r-m--smile { opacity: 0; }
+.robo[data-mood="sleepy"] .r-m--flat { opacity: 1; transform: none; }
+.robo[data-mood="sleepy"] .r-zzz { opacity: 1; }
+/* sad: drooping brows and eyes */
+.robo[data-mood="sad"] .r-eye { --ey: .8; --edy: 8px; }
+.robo[data-mood="sad"] .r-brow { opacity: .85; }
+.robo[data-mood="sad"] .r-brow--l { transform: translateY(4px) rotate(-14deg); }
+.robo[data-mood="sad"] .r-brow--r { transform: translateY(4px) rotate(14deg); }
+.robo[data-mood="sad"] .r-m--smile { opacity: 0; }
+.robo[data-mood="sad"] .r-m--flat { opacity: 1; transform: none; }
+/* talking: the mouth opens and closes while the voice plays */
+.robo.is-talking .r-m { opacity: 0 !important; }
+.robo.is-talking .r-m--talk { opacity: 1 !important; transform: none; animation: talk .16s ease-in-out infinite alternate; }
+@keyframes talk { from { transform: scaleY(.35); } to { transform: scaleY(1.1); } }
+
+/* ---- smoother motion ---- */
+.buddy svg { transform-origin: 50% 92%; transition: none; }
+.buddy.is-walk .bot__leg--a { animation: legA var(--step, .34s) ease-in-out infinite; }
+.buddy.is-walk .bot__leg--b { animation: legA var(--step, .34s) ease-in-out infinite reverse; }
+.buddy.is-walk .buddy__in { animation: bob calc(var(--step, .34s) / 2) ease-in-out infinite alternate; }
+.buddy__say, .bot-say { transition: opacity .3s ease, transform .4s cubic-bezier(.34,1.5,.5,1); }
+.bot__head { transition: transform .5s cubic-bezier(.22,.9,.3,1); }
+.bgfx i { transition: translate 1.2s cubic-bezier(.2,.8,.2,1); }
+
+/* ---- the game's close buttons ---- */
+.game__x { width: auto; height: 36px; padding: 0 14px 0 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; font: 500 14px/1 var(--font-text); }
+.game__x span { font-size: 18px; line-height: 1; }
+.game__x:hover { background: var(--p-accent); }
+.game__close { justify-self: center; margin-top: 4px; min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--p-muted); font: 500 15px/1 var(--font-text); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.game__close:hover { color: var(--p-ink); }
+@media (max-width: 639px) { .game__x { padding: 0 10px; } .game__task { display: none; } }
+@media (prefers-reduced-motion: reduce) { .robo .r-zzz text, .robo[data-mood="love"] .r-love, .robo.is-talking .r-m--talk { animation: none; } }

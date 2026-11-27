@@ -2,7 +2,7 @@
 {
 const $ = id => document.getElementById(id);
 const MAIL = '<a href="contact.html">the contact page</a>';
-const quick = ['Services', 'Pricing', 'How long?', 'SEO results', 'Talk to a person', 'Get a quote'];
+const quick = ['Play a game', 'Services', 'Pricing', 'How long?', 'SEO results', 'Get a quote'];
 const kb = [
   { k: ['hi', 'hello', 'hey', 'namaste', 'good morning', 'good evening'], a: 'Hello! Ask me about our services, pricing or timelines, or tap "Get a quote" and I will take your details.' },
   { k: ['service', 'offer', 'what do you do', 'provide'], a: 'We do four things:\n• Website design\n• Website development and e-commerce\n• SEO and local SEO\n• Digital marketing: Google Ads, Meta Ads, social media\nSee <a href="services.html">all services</a>.' },
@@ -45,7 +45,7 @@ if (cb && cbBtn) {
   };
   const toggle = open => { cb.classList.toggle('on', open); cbBtn.setAttribute('aria-expanded', open); if (open) { if (!log.children.length) add('Hi! I am the Cazera assistant. Ask me about websites, SEO, marketing, pricing or timelines.', 'bot'); input.focus(); } };
   $('cbQ').innerHTML = quick.map(q => `<button type="button">${q}</button>`).join('');
-  $('cbQ').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.textContent === 'Get a quote') { add('Get a quote', 'me'); startLead(); } else reply(b.textContent); });
+  $('cbQ').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.textContent === 'Get a quote') { add('Get a quote', 'me'); startLead(); } else if (b.textContent === 'Play a game') { toggle(false); Game.start(); } else reply(b.textContent); });
   $('cbF').addEventListener('submit', e => { e.preventDefault(); reply(input.value); input.value = ''; });
   cbBtn.addEventListener('click', () => toggle(!cb.classList.contains('on')));
   $('cbX').addEventListener('click', () => { toggle(false); cbBtn.focus(); });
@@ -108,27 +108,28 @@ if (bot) {
 }
 
 
-// one robot: a female voice for its hello, shared by the hero robot and the walking robot
+
+// the robot's voice: ElevenLabs clips (voice "Emma"), with the browser voice as a fallback
+const VOICE = {
+  hello: 'https://cdn.creativeclaw.co/u/313fe69c/audio/fd1319de-4f3d-4956-b028-e14a8c93fb15.mp3',
+  play:  'https://cdn.creativeclaw.co/u/313fe69c/audio/dac012ce-d708-44da-a301-f932feebfced.mp3',
+  win:   'https://cdn.creativeclaw.co/u/313fe69c/audio/a69e040d-b294-4449-ab87-00058c391373.mp3'
+};
+const FALLBACK = { hello: "Hi there! I'm the Cazera robot. Need a website? Tap get a free quote.", play: "Let's play! Help me catch the red sparks.", win: "Wow, you're fast! Thanks for playing." };
 const Voice = (() => {
-  let voice = null;
-  const pick = () => {
-    const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
-    const en = vs.filter(v => /^en/i.test(v.lang));
-    voice = en.find(v => /female|samantha|zira|victoria|karen|moira|tessa|fiona|veena|heera|serena|susan|allison|ava|google uk english female|aria|jenny|libby|sonia|neerja/i.test(v.name))
-         || en.find(v => /en-IN/i.test(v.lang)) || en[0] || vs[0] || null;
-  };
-  try { pick(); speechSynthesis.addEventListener('voiceschanged', pick); } catch (_) {}
-  return { say(text) {
-    try {
-      const u = new SpeechSynthesisUtterance(text);
-      if (voice) u.voice = voice;
-      u.pitch = 1.25; u.rate = 1;
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
-    } catch (_) {}
+  let cur = null;
+  const tts = text => { try { const u = new SpeechSynthesisUtterance(text); const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); u.voice = vs.find(v => /female|samantha|zira|victoria|karen|aria|jenny|sonia|neerja|google uk english female/i.test(v.name)) || vs[0] || null; u.pitch = 1.25; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (_) {} };
+  return { play(key) {
+    try { if (cur) { cur.pause(); cur.currentTime = 0; } } catch (_) {}
+    const a = new Audio(VOICE[key]); cur = a; a.volume = 0.9;
+    a.play().catch(() => tts(FALLBACK[key]));
   } };
 })();
 
-// the hero robot: a tap or click makes it jump, wave and say hello
+// a small blip for the game, made in the browser
+const Blip = (() => { let ctx = null; return (f = 880) => { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f, ctx.currentTime); o.frequency.exponentialRampToValueAtTime(f * 1.6, ctx.currentTime + 0.09); g.gain.setValueAtTime(0.12, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16); o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.17); } catch (_) {} }; })();
+
+// the hero robot: a tap or click makes it jump and say hello
 {
 const bot = document.getElementById('bot');
 if (bot) {
@@ -136,18 +137,48 @@ if (bot) {
   const say = document.createElement('div'); say.className = 'bot-say'; say.setAttribute('aria-hidden', 'true'); box.appendChild(say);
   let t = 0;
   bot.addEventListener('click', () => {
-    say.textContent = 'Hello! 👋 Welcome to Cazera Designs';
+    say.textContent = 'Hi there! 👋 I’m the Cazera robot';
     box.classList.add('is-say'); bot.classList.remove('is-jump'); void bot.offsetWidth; bot.classList.add('is-jump');
-    clearTimeout(t); t = setTimeout(() => box.classList.remove('is-say'), 2800);
-    Voice.say('Hello! Welcome to Cazera Designs. Need a website?');
+    clearTimeout(t); t = setTimeout(() => box.classList.remove('is-say'), 3200);
+    Voice.play('hello');
   });
   bot.addEventListener('animationend', e => { if (e.animationName === 'jump') bot.classList.remove('is-jump'); });
 }
 }
 
-// the walking robot: the same robot, small at the foot of the screen once the hero is out of view (always on inner pages).
-// It walks while the page scrolls (across the screen with the scroll), its eyes follow the pointer, a tap makes it jump and say hello.
+// background elements: a quiet layer of floating marks behind the page that drift and lean away from the pointer
 {
+const marks = [
+  '<circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="3"/>',
+  '<path d="M20 6v28M6 20h28" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+  '<path d="M14 10 4 20l10 10M26 10l10 10-10 10M23 6l-6 28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+  '<rect x="6" y="6" width="28" height="28" rx="8" fill="none" stroke="currentColor" stroke-width="3"/>',
+  '<circle cx="20" cy="20" r="7" fill="currentColor"/>',
+  '<path d="M6 30 16 18l7 7 11-15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+  '<circle cx="17" cy="17" r="10" fill="none" stroke="currentColor" stroke-width="3"/><path d="m25 25 9 9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+  '<path d="M20 4l4.5 10.5L36 16l-8.5 7.5L30 35l-10-6-10 6 2.5-11.5L4 16l11.5-1.5z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>'
+];
+const layer = document.createElement('div'); layer.className = 'bgfx'; layer.setAttribute('aria-hidden', 'true');
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const items = [];
+for (let i = 0; i < 18; i++) {
+  const el = document.createElement('i');
+  const s = 18 + Math.round(rnd() * 30), red = rnd() < 0.35;
+  el.style.cssText = `left:${(rnd() * 96).toFixed(1)}%;top:${(rnd() * 96).toFixed(1)}%;width:${s}px;height:${s}px;--d:${(9 + rnd() * 10).toFixed(1)}s;--delay:${(-rnd() * 12).toFixed(1)}s;--r:${Math.round(rnd() * 360)}deg`;
+  el.className = red ? 'is-red' : '';
+  el.innerHTML = `<svg viewBox="0 0 40 40">${marks[i % marks.length]}</svg>`;
+  layer.appendChild(el); items.push({ el, k: 6 + rnd() * 18 });
+}
+document.body.prepend(layer);
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let px = 0, py = 0, f = 0;
+  addEventListener('pointermove', e => { px = e.clientX / innerWidth - 0.5; py = e.clientY / innerHeight - 0.5; if (!f) f = requestAnimationFrame(() => { f = 0; for (const it of items) it.el.style.translate = `${(-px * it.k).toFixed(1)}px ${(-py * it.k).toFixed(1)}px`; }); }, { passive: true });
+}
+}
+
+// the walking robot: the same robot, small, walking anywhere on the screen after the pointer (or a tap).
+// On the home page it waits until the big hero robot is out of view. A tap makes it jump and say hello.
+const Robo = (() => {
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const b = document.createElement('div');
 b.className = 'buddy';
@@ -182,53 +213,126 @@ b.innerHTML = `<div class="buddy__say"></div><div class="buddy__in"><svg viewBox
 </svg></div>`;
 document.body.appendChild(b);
 const say = b.querySelector('.buddy__say'), eyes = b.querySelector('.buddy__eyes');
-let x = 16, target = 16, lastY = scrollY, walkT = 0, sayT = 0, greeted = false;
-const W = () => b.offsetWidth;
-const room = () => Math.max(0, innerWidth - W() - (innerWidth < 640 ? 84 : 110)); // keeps clear of the chat button
+const size = () => ({ w: b.offsetWidth, h: b.offsetHeight });
+let x = 20, y = innerHeight - 120, tx = x, ty = y, px = innerWidth / 2, py = innerHeight / 2, sayT = 0, greeted = false, game = false, visible = false;
+const clampX = v => Math.max(6, Math.min(innerWidth - size().w - 6, v));
+const clampY = v => Math.max(64, Math.min(innerHeight - size().h - 6, v));
 const talk = (text, ms = 2400) => { say.textContent = text; b.classList.add('is-say'); clearTimeout(sayT); sayT = setTimeout(() => b.classList.remove('is-say'), ms); };
 const jump = () => { b.classList.remove('is-jump'); void b.offsetWidth; b.classList.add('is-jump'); };
 b.addEventListener('animationend', e => { if (e.animationName === 'jump') b.classList.remove('is-jump'); });
-// show it only when the hero robot is off screen (or there is no hero robot)
+const show = on => { visible = on || game; b.classList.toggle('is-on', visible); if (visible && !greeted) { greeted = true; setTimeout(() => { jump(); talk('Hello! 👋 Tap me'); }, 400); } };
 const heroBot = document.getElementById('bot');
-const show = on => { b.classList.toggle('is-on', on); if (on && !greeted) { greeted = true; setTimeout(() => { jump(); talk('Hello! 👋'); }, 400); } };
 if (heroBot && 'IntersectionObserver' in window) {
-  const io = new IntersectionObserver(es => show(!es[0].isIntersecting), { threshold: 0.15 });
-  io.observe(heroBot);
+  new IntersectionObserver(es => show(!es[0].isIntersecting), { threshold: 0.15 }).observe(heroBot);
 } else show(true);
-// walk with the scroll: across the screen as the page goes down, back as it goes up
-const onScroll = () => {
-  const max = document.documentElement.scrollHeight - innerHeight;
-  const p = max > 0 ? scrollY / max : 0;
-  target = 16 + p * room();
-  b.classList.toggle('is-left', scrollY < lastY);
-  lastY = scrollY;
-  if (!still) { b.classList.add('is-walk'); clearTimeout(walkT); walkT = setTimeout(() => b.classList.remove('is-walk'), 220); }
+// aim at the pointer: outside the game it stops a little short so it never sits under the pointer
+const aim = (cx, cy) => {
+  px = cx; py = cy;
+  const { w, h } = size();
+  if (game) { tx = clampX(cx - w / 2); ty = clampY(cy - h * 0.55); return; }
+  const gap = 70, dx = cx - (x + w / 2), dy = cy - (y + h / 2), d = Math.hypot(dx, dy) || 1;
+  tx = clampX(cx - w / 2 - (dx / d) * gap); ty = clampY(cy - h / 2 - (dy / d) * gap);
 };
-addEventListener('scroll', onScroll, { passive: true });
-addEventListener('resize', onScroll);
-onScroll();
+addEventListener('pointermove', e => aim(e.clientX, e.clientY), { passive: true });
+addEventListener('pointerdown', e => { if (!b.contains(e.target)) aim(e.clientX, e.clientY); }, { passive: true });
+addEventListener('resize', () => { tx = clampX(tx); ty = clampY(ty); });
+let walking = false;
 const tick = () => {
-  x += (target - x) * (still ? 1 : 0.12);
-  b.style.transform = `translateX(${x.toFixed(1)}px)`;
+  const dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy);
+  const speed = game ? 9 : 5.5;
+  if (d > 2) { const s = still ? d : Math.min(speed, d * 0.12 + 1); x += dx / d * s; y += dy / d * s; if (Math.abs(dx) > 2) b.classList.toggle('is-left', dx < 0); if (!walking) { walking = true; b.classList.add('is-walk'); } }
+  else if (walking) { walking = false; b.classList.remove('is-walk'); }
+  b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+  const r = { x: x + size().w / 2, y: y + size().h * 0.3 };
+  const flip = b.classList.contains('is-left') ? -1 : 1;
+  eyes.style.transform = `translate(${(Math.max(-1, Math.min(1, (px - r.x) / 300)) * 30 * flip).toFixed(1)}px, ${(Math.max(-1, Math.min(1, (py - r.y) / 300)) * 20).toFixed(1)}px)`;
+  if (game) Game.step(x + size().w / 2, y + size().h / 2);
   requestAnimationFrame(tick);
 };
 requestAnimationFrame(tick);
-// eyes follow the pointer or a touch
-const look = (cx, cy) => {
-  const r = b.getBoundingClientRect();
-  const dx = Math.max(-1, Math.min(1, (cx - (r.left + r.width / 2)) / (innerWidth * 0.4)));
-  const dy = Math.max(-1, Math.min(1, (cy - r.top) / (innerHeight * 0.6)));
-  const flip = b.classList.contains('is-left') ? -1 : 1;
-  eyes.style.transform = `translate(${dx * 30 * flip}px, ${dy * 20}px)`;
-};
-addEventListener('pointermove', e => look(e.clientX, e.clientY), { passive: true });
-addEventListener('pointerdown', e => look(e.clientX, e.clientY), { passive: true });
-// blink
 if (!still) { const blink = () => { b.classList.add('is-blink'); setTimeout(() => b.classList.remove('is-blink'), 120); setTimeout(blink, 2600 + Math.random() * 3000); }; setTimeout(blink, 1500); }
-// a tap or click: jump, happy eyes, and hello in a female voice
 b.querySelector('svg').addEventListener('click', () => {
+  if (game) return;
   jump(); b.classList.add('is-happy'); setTimeout(() => b.classList.remove('is-happy'), 1400);
-  talk('Hello! 👋 Need a website?', 2600);
-  Voice.say('Hello! Need a website? Tap get a free quote.');
+  talk('Hi there! 👋 Need a website?', 3200);
+  Voice.play('hello');
 });
+return {
+  talk, jump,
+  happy() { b.classList.add('is-happy'); setTimeout(() => b.classList.remove('is-happy'), 1600); },
+  setGame(on) { game = on; b.classList.toggle('is-game', on); show(visible); if (on) { const { w, h } = size(); x = clampX(innerWidth / 2 - w / 2); y = clampY(innerHeight / 2 - h / 2); tx = x; ty = y; } }
+};
+})();
+
+// the game: "Spark catch". Walk the robot into the red sparks: catch 10 in 30 seconds; a gold star counts 3.
+const Game = (() => {
+const DUR = 30, GOAL = 10;
+let layer = null, sparks = [], score = 0, left = DUR, timer = 0, spawnT = 0, on = false;
+const ui = document.createElement('div');
+ui.className = 'game'; ui.hidden = true;
+ui.innerHTML = `<div class="game__hud" role="status" aria-live="polite"><span class="game__task">Task: catch <b>${GOAL}</b> sparks</span><span class="game__score">0</span><span class="game__time">${DUR}s</span><button type="button" class="game__x" aria-label="Stop the game">×</button></div>
+<div class="game__end" hidden><h2 class="game__title">You caught 0 sparks</h2><p class="game__msg"></p><div class="btn-row"><button type="button" class="btn btn--secondary game__again">Play again</button><a class="btn btn--primary" href="contact.html#quote">Get a free quote</a></div></div>`;
+document.body.appendChild(ui);
+const $q = s => ui.querySelector(s);
+const spawn = () => {
+  if (!on) return;
+  const gold = Math.random() < 0.15;
+  const el = document.createElement('i'); el.className = 'spark' + (gold ? ' spark--gold' : '');
+  const sx = 40 + Math.random() * (innerWidth - 80), sy = 110 + Math.random() * (innerHeight - 190);
+  el.style.left = sx + 'px'; el.style.top = sy + 'px';
+  ui.appendChild(el);
+  const s = { el, x: sx, y: sy, v: gold ? 3 : 1, born: performance.now() };
+  sparks.push(s);
+  setTimeout(() => { if (sparks.includes(s)) { sparks = sparks.filter(z => z !== s); el.classList.add('is-gone'); setTimeout(() => el.remove(), 300); } }, gold ? 3200 : 5200);
+  spawnT = setTimeout(spawn, 650 + Math.random() * 450);
+};
+const end = () => {
+  on = false; clearInterval(timer); clearTimeout(spawnT);
+  sparks.forEach(s => s.el.remove()); sparks = [];
+  const won = score >= GOAL;
+  $q('.game__title').textContent = `You caught ${score} spark${score === 1 ? '' : 's'}`;
+  $q('.game__msg').textContent = won ? 'Task done! You and the robot make a fast team.' : `So close: ${GOAL - score} more next time.`;
+  $q('.game__end').hidden = false; $q('.game__again').focus();
+  Robo.happy(); Robo.talk(won ? 'You did it! 🎉' : 'Good try! 🙌', 3000);
+  if (won) Voice.play('win');
+};
+const start = () => {
+  score = 0; left = DUR; on = true;
+  $q('.game__score').textContent = '0'; $q('.game__time').textContent = DUR + 's'; $q('.game__end').hidden = true;
+  ui.hidden = false; document.documentElement.classList.add('is-gaming');
+  Robo.setGame(true); Robo.talk('Let’s play! 🎮', 2200); Voice.play('play');
+  clearInterval(timer); timer = setInterval(() => { left--; $q('.game__time').textContent = left + 's'; if (left <= 0) end(); }, 1000);
+  setTimeout(spawn, 900);
+};
+const stop = () => { on = false; clearInterval(timer); clearTimeout(spawnT); sparks.forEach(s => s.el.remove()); sparks = []; ui.hidden = true; document.documentElement.classList.remove('is-gaming'); Robo.setGame(false); };
+$q('.game__x').addEventListener('click', stop);
+$q('.game__again').addEventListener('click', start);
+$q('.game__end .btn--primary').addEventListener('click', stop);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !ui.hidden) stop(); });
+// on a phone the game layer takes the finger, so dragging steers the robot instead of scrolling the page
+ui.addEventListener('pointermove', () => {}, { passive: true });
+document.addEventListener('click', e => { const t = e.target.closest('[data-play]'); if (t) { e.preventDefault(); start(); } });
+return {
+  start,
+  step(rx, ry) {
+    if (!on) return;
+    for (const s of sparks.slice()) {
+      if (Math.hypot(s.x - rx, s.y - ry) < 52) {
+        sparks = sparks.filter(z => z !== s); score += s.v;
+        s.el.classList.add('is-caught'); setTimeout(() => s.el.remove(), 320);
+        $q('.game__score').textContent = score; Blip(s.v > 1 ? 1320 : 880);
+        if (score >= GOAL && score - s.v < GOAL) Robo.talk('Task done! Keep going ⭐', 1800);
+      }
+    }
+  }
+};
+})();
+
+// the launcher: a "Play" pill beside the assistant, and a quick reply inside it
+{
+const btn = document.createElement('button');
+btn.type = 'button'; btn.className = 'play-btn'; btn.setAttribute('data-play', '');
+btn.innerHTML = '<span aria-hidden="true">🎮</span><span class="play-btn__t">Play with the robot</span>';
+btn.setAttribute('aria-label', 'Play a game with the robot');
+document.body.appendChild(btn);
 }

@@ -87,7 +87,7 @@
 
 /* the walking robot: the hero's robot, small at the foot of the screen once the hero has scrolled away (assets/site.js).
    It walks while the page scrolls, its eyes follow the pointer, and a tap makes it jump and say hello */
-.buddy { position: fixed; left: 0; bottom: calc(var(--bar, 0px) + 8px); z-index: 29; width: 72px; height: 86px; pointer-events: none; opacity: 0; transition: opacity .35s; will-change: transform; }
+.buddy { position: fixed; left: 0; top: 0; z-index: 29; width: 72px; height: 86px; pointer-events: none; opacity: 0; transition: opacity .35s; will-change: transform; }
 .buddy.is-on { opacity: 1; }
 .buddy__in { position: absolute; inset: 0; transform-origin: 50% 100%; }
 .buddy svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: auto; cursor: pointer; filter: drop-shadow(0 6px 10px rgba(0,0,0,.28)); -webkit-tap-highlight-color: transparent; }
@@ -114,3 +114,47 @@
 @media (max-width: 639px) { .buddy { width: 58px; height: 70px; } .hero__bot .bot-say { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { .buddy { transition: none; } .buddy.is-walk .bot__leg--a, .buddy.is-walk .bot__leg--b, .buddy.is-walk .buddy__in, .is-jump .buddy__in, .bot.is-jump .bot__float { animation: none; } }
 @media print { .buddy { display: none; } }
+
+/* background elements: floating marks behind the page (assets/site.js) */
+.bgfx { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.bgfx i { position: absolute; color: var(--p-ink); opacity: .07; transition: translate .6s cubic-bezier(.2,.8,.2,1); animation: drift var(--d) ease-in-out var(--delay) infinite alternate; }
+.bgfx i.is-red { color: var(--p-accent); opacity: .16; }
+.bgfx svg { width: 100%; height: 100%; display: block; overflow: visible; }
+@keyframes drift { from { transform: translateY(-14px) rotate(var(--r)); } to { transform: translateY(14px) rotate(calc(var(--r) + 40deg)); } }
+.hero.ground-inverse { z-index: 0; }
+.hero.ground-inverse { background: var(--p-inv-bg); }
+
+/* the game launcher, beside the assistant */
+.play-btn { position: fixed; right: calc(max(16px, env(safe-area-inset-right)) + 172px); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 30; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--p-bg); color: var(--p-ink); font: 500 15px/1 var(--font-text); cursor: pointer; box-shadow: 0 8px 24px rgba(11,11,12,.16); }
+.play-btn:hover { border-color: var(--p-accent); color: var(--p-accent); }
+.is-gaming .play-btn, .is-gaming .cb-btn, .is-gaming .actionbar { visibility: hidden; }
+
+/* the game layer */
+.game { position: fixed; inset: 0; z-index: 28; touch-action: none; background: rgba(11,11,12,.04); }
+.game[hidden] { display: none; }
+.game__hud { position: fixed; top: calc(var(--nav) + 12px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 18px; border-radius: 999px; background: var(--p-inv-bg); color: #fff; font: 500 15px/1 var(--font-text); box-shadow: 0 10px 30px rgba(0,0,0,.3); white-space: nowrap; z-index: 2; }
+.game__score { min-width: 2.2ch; padding: 6px 10px; border-radius: 999px; background: var(--p-accent); text-align: center; font-variant-numeric: tabular-nums; }
+.game__time { font-variant-numeric: tabular-nums; color: #cfd0d4; }
+.game__x { width: 36px; height: 36px; border-radius: 50%; border: 0; background: #2a2a2f; color: #fff; font-size: 20px; cursor: pointer; }
+.game__end { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, calc(100vw - 32px)); padding: 32px; border-radius: var(--r-lg); background: var(--p-bg); color: var(--p-ink); box-shadow: 0 30px 80px rgba(0,0,0,.35); text-align: center; z-index: 3; display: grid; gap: 12px; }
+.game__end[hidden] { display: none; }
+.game__end .btn-row { justify-content: center; margin-top: 8px; }
+.game__title { font-size: var(--t-h3, 28px); margin: 0; }
+.game__msg { color: var(--p-muted); margin: 0; }
+.spark { position: fixed; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ff8a8d, #d7141a 60%, #8d0a0e); box-shadow: 0 0 0 6px rgba(215,20,26,.15), 0 0 24px rgba(215,20,26,.6); animation: sparkIn .3s cubic-bezier(.3,1.6,.5,1), sparkPulse 1.2s ease-in-out .3s infinite; pointer-events: none; }
+.spark--gold { background: radial-gradient(circle at 40% 35%, #fff4b8, #f5b400 60%, #a06d00); box-shadow: 0 0 0 6px rgba(245,180,0,.2), 0 0 28px rgba(245,180,0,.7); }
+.spark.is-caught { animation: sparkPop .3s ease-out forwards; }
+.spark.is-gone { animation: sparkPop .3s ease-in reverse forwards; opacity: 0; }
+@keyframes sparkIn { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes sparkPulse { 50% { transform: scale(1.15); } }
+@keyframes sparkPop { to { transform: scale(2.2); opacity: 0; } }
+.buddy.is-game { z-index: 29; }
+
+@media (max-width: 639px) {
+  .play-btn { right: auto; left: max(12px, env(safe-area-inset-left)); bottom: calc(var(--bar, 0px) + 12px); min-height: 48px; padding: 0 14px; }
+  .play-btn__t { display: none; }
+  .game__hud { gap: 10px; padding: 6px 6px 6px 14px; font-size: 14px; }
+  .game__task b { font-weight: 600; }
+  .bgfx i:nth-child(n+11) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .bgfx i { animation: none; transition: none; } .spark { animation: none; } }

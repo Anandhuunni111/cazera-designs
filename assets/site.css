@@ -57,3 +57,6 @@
 
 /* a row's second line sits under its name */
 .rows__name small { display: block; margin-top: 2px; font-size: var(--t-small); color: var(--p-muted); }
+
+/* the inner pages' hero drawings show whole on the surface tone */
+.hero:not(.ground-inverse) .hero__media img { object-fit: contain; background: var(--p-surface); }

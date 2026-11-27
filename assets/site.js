@@ -107,57 +107,128 @@ if (bot) {
 }
 }
 
-// the walking buddy: walks the foot of the screen after the pointer (or a tap), jumps when you stop, says hello
+
+// one robot: a female voice for its hello, shared by the hero robot and the walking robot
+const Voice = (() => {
+  let voice = null;
+  const pick = () => {
+    const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+    const en = vs.filter(v => /^en/i.test(v.lang));
+    voice = en.find(v => /female|samantha|zira|victoria|karen|moira|tessa|fiona|veena|heera|serena|susan|allison|ava|google uk english female|aria|jenny|libby|sonia|neerja/i.test(v.name))
+         || en.find(v => /en-IN/i.test(v.lang)) || en[0] || vs[0] || null;
+  };
+  try { pick(); speechSynthesis.addEventListener('voiceschanged', pick); } catch (_) {}
+  return { say(text) {
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      if (voice) u.voice = voice;
+      u.pitch = 1.25; u.rate = 1;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch (_) {}
+  } };
+})();
+
+// the hero robot: a tap or click makes it jump, wave and say hello
 {
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const b = document.createElement('div');
-  b.className = 'buddy';
-  b.setAttribute('aria-hidden', 'true');
-  b.innerHTML = `<div class="buddy__say">Hello! 👋</div><div class="buddy__in"><svg viewBox="0 0 64 80">
-    <g class="buddy__legs"><path class="buddy__leg--a" d="M25 60h5v14a2.5 2.5 0 0 1-5 0z" fill="#b9bbc2"/><path class="buddy__leg--b" d="M34 60h5v14a2.5 2.5 0 0 1-5 0z" fill="#9a9ca3"/></g>
-    <rect x="17" y="40" width="30" height="24" rx="11" fill="#e9e9ec"/><circle cx="32" cy="52" r="4" fill="#d7141a"/>
-    <line x1="32" y1="9" x2="32" y2="3" stroke="#b9bbc2" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="3" r="3.2" fill="#d7141a"/>
-    <rect x="8" y="9" width="48" height="34" rx="15" fill="#f4f4f6"/><rect x="5" y="20" width="5" height="12" rx="2.5" fill="#b9bbc2"/><rect x="54" y="20" width="5" height="12" rx="2.5" fill="#b9bbc2"/>
-    <rect x="13" y="14" width="38" height="24" rx="11" fill="#0d0d0f"/>
-    <rect class="buddy__eye" x="21" y="20" width="7" height="10" rx="3.5" fill="#fff"/><rect class="buddy__eye" x="36" y="20" width="7" height="10" rx="3.5" fill="#fff"/>
-    <path d="M29 33q3 2.4 6 0" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none"/>
-  </svg></div>`;
-  document.body.appendChild(b);
-  const say = b.querySelector('.buddy__say');
-  const W = () => b.offsetWidth;
-  let x = 24, target = 24, moved = 0, stopT = 0, sayT = 0;
-  const lines = ['Hello! 👋', 'Need a website?', 'Hi there!', 'Ask me anything!', 'Let’s grow your business'];
-  const talk = (text, ms = 2200) => { say.textContent = text; b.classList.add('is-say'); clearTimeout(sayT); sayT = setTimeout(() => b.classList.remove('is-say'), ms); };
-  const jump = () => { b.classList.remove('is-jump'); void b.offsetWidth; b.classList.add('is-jump'); };
-  b.addEventListener('animationend', e => { if (e.animationName === 'jump') b.classList.remove('is-jump'); });
-  const follow = cx => {
-    target = Math.max(8, Math.min(innerWidth - W() - 8, cx - W() / 2));
-    moved = performance.now();
-    clearTimeout(stopT);
-    stopT = setTimeout(() => { if (Math.abs(target - x) < 4) { jump(); if (Math.random() < .35) talk(lines[Math.floor(Math.random() * lines.length)]); } }, 900);
-  };
-  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') follow(e.clientX); }, { passive: true });
-  addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && !b.contains(e.target)) follow(e.clientX); }, { passive: true });
-  // walk: ease toward the target at a walking pace, face the way it goes
-  const tick = () => {
-    const d = target - x, step = Math.max(-4.2, Math.min(4.2, d * 0.08));
-    if (Math.abs(d) > 1.5) { x += step; b.classList.add('is-walk'); b.classList.toggle('is-left', d < 0); }
-    else b.classList.remove('is-walk');
-    b.style.transform = `translateX(${x}px)`;
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-  // a tap or click: jump and say hello out loud
-  b.querySelector('svg').addEventListener('click', () => {
-    jump(); talk('Hello! 👋 Need a website?', 2600);
-    try { const u = new SpeechSynthesisUtterance('Hello! Need a website?'); u.pitch = 1.6; u.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (_) {}
+const bot = document.getElementById('bot');
+if (bot) {
+  const box = bot.parentElement;
+  const say = document.createElement('div'); say.className = 'bot-say'; say.setAttribute('aria-hidden', 'true'); box.appendChild(say);
+  let t = 0;
+  bot.addEventListener('click', () => {
+    say.textContent = 'Hello! 👋 Welcome to Cazera Designs';
+    box.classList.add('is-say'); bot.classList.remove('is-jump'); void bot.offsetWidth; bot.classList.add('is-jump');
+    clearTimeout(t); t = setTimeout(() => box.classList.remove('is-say'), 2800);
+    Voice.say('Hello! Welcome to Cazera Designs. Need a website?');
   });
-  // blink now and then
-  const blink = () => { b.classList.add('is-blink'); setTimeout(() => b.classList.remove('is-blink'), 120); setTimeout(blink, 2500 + Math.random() * 3000); };
-  setTimeout(blink, 1500);
-  // walk in and greet on arrival
-  target = Math.min(innerWidth * 0.18, innerWidth - 80);
-  setTimeout(() => { jump(); talk('Hello! 👋', 2400); }, 1400);
-  addEventListener('resize', () => { target = Math.min(target, innerWidth - W() - 8); });
+  bot.addEventListener('animationend', e => { if (e.animationName === 'jump') bot.classList.remove('is-jump'); });
 }
+}
+
+// the walking robot: the same robot, small at the foot of the screen once the hero is out of view (always on inner pages).
+// It walks while the page scrolls (across the screen with the scroll), its eyes follow the pointer, a tap makes it jump and say hello.
+{
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const b = document.createElement('div');
+b.className = 'buddy';
+b.setAttribute('aria-hidden', 'true');
+b.innerHTML = `<div class="buddy__say"></div><div class="buddy__in"><svg viewBox="0 0 600 720">
+  <defs>
+    <linearGradient id="mShell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e9e9ec"/><stop offset="1" stop-color="#b9bbc2"/></linearGradient>
+    <linearGradient id="mShell2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f7f9"/><stop offset="1" stop-color="#c4c6cc"/></linearGradient>
+    <radialGradient id="mEye" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#ffe9ea"/><stop offset="1" stop-color="#ff9aa0"/></radialGradient>
+  </defs>
+  <g class="buddy__flip">
+    <g><rect class="bot__leg bot__leg--a" x="252" y="598" width="30" height="70" rx="15" fill="url(#mShell)"/><rect class="bot__leg bot__leg--b" x="318" y="598" width="30" height="70" rx="15" fill="url(#mShell)"/></g>
+    <path d="M190 470c0-50 40-86 110-86s110 36 110 86v70c0 52-48 86-110 86s-110-34-110-86z" fill="url(#mShell2)"/>
+    <path d="M214 480c0-36 34-62 86-62s86 26 86 62v40c0 40-38 66-86 66s-86-26-86-66z" fill="#0d0d0f"/>
+    <circle cx="300" cy="500" r="16" fill="#ff4a50"/>
+    <path d="M196 470c-34 8-56 40-52 78 2 16 22 18 28 4 6-20 16-38 34-48z" fill="url(#mShell)"/>
+    <path d="M404 470c34 8 56 40 52 78-2 16-22 18-28 4-6-20-16-38-34-48z" fill="url(#mShell)"/>
+    <rect x="276" y="352" width="48" height="44" rx="12" fill="#2a2a2f"/>
+    <line x1="300" y1="92" x2="300" y2="44" stroke="#c4c6cc" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="300" cy="36" r="20" fill="#d7141a"/>
+    <rect x="112" y="186" width="44" height="96" rx="22" fill="#b9bbc2"/><rect x="444" y="186" width="44" height="96" rx="22" fill="#b9bbc2"/>
+    <rect x="128" y="86" width="344" height="282" rx="120" fill="url(#mShell)"/>
+    <rect x="160" y="128" width="280" height="200" rx="92" fill="#0b0b0d"/>
+    <g class="buddy__eyes">
+      <rect class="bot__eye" x="208" y="190" width="56" height="74" rx="26" fill="url(#mEye)"/>
+      <rect class="bot__eye" x="336" y="190" width="56" height="74" rx="26" fill="url(#mEye)"/>
+      <path class="bot__happy" d="M210 236q26-34 52 0M338 236q26-34 52 0" stroke="#fff" stroke-width="14" stroke-linecap="round" fill="none"/>
+    </g>
+    <ellipse cx="200" cy="286" rx="18" ry="9" fill="#d7141a" opacity=".6"/><ellipse cx="400" cy="286" rx="18" ry="9" fill="#d7141a" opacity=".6"/>
+    <path d="M282 292q18 14 36 0" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"/>
+  </g>
+</svg></div>`;
+document.body.appendChild(b);
+const say = b.querySelector('.buddy__say'), eyes = b.querySelector('.buddy__eyes');
+let x = 16, target = 16, lastY = scrollY, walkT = 0, sayT = 0, greeted = false;
+const W = () => b.offsetWidth;
+const room = () => Math.max(0, innerWidth - W() - (innerWidth < 640 ? 84 : 110)); // keeps clear of the chat button
+const talk = (text, ms = 2400) => { say.textContent = text; b.classList.add('is-say'); clearTimeout(sayT); sayT = setTimeout(() => b.classList.remove('is-say'), ms); };
+const jump = () => { b.classList.remove('is-jump'); void b.offsetWidth; b.classList.add('is-jump'); };
+b.addEventListener('animationend', e => { if (e.animationName === 'jump') b.classList.remove('is-jump'); });
+// show it only when the hero robot is off screen (or there is no hero robot)
+const heroBot = document.getElementById('bot');
+const show = on => { b.classList.toggle('is-on', on); if (on && !greeted) { greeted = true; setTimeout(() => { jump(); talk('Hello! 👋'); }, 400); } };
+if (heroBot && 'IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => show(!es[0].isIntersecting), { threshold: 0.15 });
+  io.observe(heroBot);
+} else show(true);
+// walk with the scroll: across the screen as the page goes down, back as it goes up
+const onScroll = () => {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const p = max > 0 ? scrollY / max : 0;
+  target = 16 + p * room();
+  b.classList.toggle('is-left', scrollY < lastY);
+  lastY = scrollY;
+  if (!still) { b.classList.add('is-walk'); clearTimeout(walkT); walkT = setTimeout(() => b.classList.remove('is-walk'), 220); }
+};
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('resize', onScroll);
+onScroll();
+const tick = () => {
+  x += (target - x) * (still ? 1 : 0.12);
+  b.style.transform = `translateX(${x.toFixed(1)}px)`;
+  requestAnimationFrame(tick);
+};
+requestAnimationFrame(tick);
+// eyes follow the pointer or a touch
+const look = (cx, cy) => {
+  const r = b.getBoundingClientRect();
+  const dx = Math.max(-1, Math.min(1, (cx - (r.left + r.width / 2)) / (innerWidth * 0.4)));
+  const dy = Math.max(-1, Math.min(1, (cy - r.top) / (innerHeight * 0.6)));
+  const flip = b.classList.contains('is-left') ? -1 : 1;
+  eyes.style.transform = `translate(${dx * 30 * flip}px, ${dy * 20}px)`;
+};
+addEventListener('pointermove', e => look(e.clientX, e.clientY), { passive: true });
+addEventListener('pointerdown', e => look(e.clientX, e.clientY), { passive: true });
+// blink
+if (!still) { const blink = () => { b.classList.add('is-blink'); setTimeout(() => b.classList.remove('is-blink'), 120); setTimeout(blink, 2600 + Math.random() * 3000); }; setTimeout(blink, 1500); }
+// a tap or click: jump, happy eyes, and hello in a female voice
+b.querySelector('svg').addEventListener('click', () => {
+  jump(); b.classList.add('is-happy'); setTimeout(() => b.classList.remove('is-happy'), 1400);
+  talk('Hello! 👋 Need a website?', 2600);
+  Voice.say('Hello! Need a website? Tap get a free quote.');
+});
 }

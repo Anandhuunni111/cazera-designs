@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Website code beside a list of launch checks for speed, SEO and tracking">
+<rect width="1200" height="800" fill="#f3f3f3"/>
+<rect x="60" y="60" width="1080" height="680" rx="18" fill="#ffffff" stroke="#e2e2e4" stroke-width="2"/>
+<path d="M60 78a18 18 0 0 1 18-18h1044a18 18 0 0 1 18 18v34H60z" fill="#f3f3f3"/>
+<circle cx="92" cy="86" r="7" fill="#e2e2e4"/><circle cx="114" cy="86" r="7" fill="#e2e2e4"/><circle cx="136" cy="86" r="7" fill="#e2e2e4"/>
+<rect x="420" y="74" width="360" height="24" rx="12" fill="#ffffff" stroke="#e2e2e4"/>
+<rect x="100" y="140" width="560" height="560" rx="12" fill="#0b0b0c"/>
+<g font-family="Menlo,Consolas,monospace" font-size="19">
+<text x="130" y="190" fill="#9a9ca3">&lt;section class="hero"&gt;</text>
+<text x="160" y="226" fill="#ffffff">&lt;h1&gt;Physiotherapy in Kochi&lt;/h1&gt;</text>
+<text x="160" y="262" fill="#ffffff">&lt;a class="btn" href="/book"&gt;</text>
+<text x="190" y="298" fill="#ff8a8d">Book a visit</text>
+<text x="160" y="334" fill="#ffffff">&lt;/a&gt;</text>
+<text x="130" y="370" fill="#9a9ca3">&lt;/section&gt;</text>
+<text x="130" y="430" fill="#9a9ca3">// schema for local search</text>
+<text x="130" y="466" fill="#ffffff">"@type": "MedicalClinic",</text>
+<text x="130" y="502" fill="#ffffff">"areaServed": "Kochi"</text></g>
+<rect x="130" y="560" width="500" height="1" fill="#2a2a2e"/>
+<text x="130" y="610" font-family="Figtree,Arial" font-size="20" fill="#ffffff">Deploy</text><rect x="520" y="588" width="110" height="34" rx="8" fill="#d7141a"/>
+<text x="575" y="611" text-anchor="middle" font-family="Figtree,Arial" font-size="17" fill="#ffffff">Live</text>
+<text x="720" y="180" font-family="Figtree,Arial" font-size="26" font-weight="600" fill="#0b0b0c">Launch checks</text>
+<g font-family="Figtree,Arial" text-anchor="middle">
+<g transform="translate(790 300)"><circle r="56" fill="none" stroke="#e2e2e4" stroke-width="10"/><circle r="56" fill="none" stroke="#d7141a" stroke-width="10" stroke-dasharray="334 352" transform="rotate(-90)"/><text y="10" font-size="30" font-weight="700" fill="#0b0b0c">Speed</text></g>
+<g transform="translate(980 300)"><circle r="56" fill="none" stroke="#e2e2e4" stroke-width="10"/><circle r="56" fill="none" stroke="#0b0b0c" stroke-width="10" stroke-dasharray="340 352" transform="rotate(-90)"/><text y="10" font-size="30" font-weight="700" fill="#0b0b0c">SEO</text></g></g>
+<g font-family="Figtree,Arial" font-size="20" fill="#0b0b0c">
+<text x="720" y="440">Mobile layout</text><text x="1080" y="440" text-anchor="end" fill="#d7141a">✓</text>
+<rect x="720" y="456" width="360" height="1" fill="#e2e2e4"/>
+<text x="720" y="496">SSL and backups</text><text x="1080" y="496" text-anchor="end" fill="#d7141a">✓</text>
+<rect x="720" y="512" width="360" height="1" fill="#e2e2e4"/>
+<text x="720" y="552">Analytics and tracking</text><text x="1080" y="552" text-anchor="end" fill="#d7141a">✓</text>
+<rect x="720" y="568" width="360" height="1" fill="#e2e2e4"/>
+<text x="720" y="608">Google Business Profile</text><text x="1080" y="608" text-anchor="end" fill="#d7141a">✓</text></g></svg>

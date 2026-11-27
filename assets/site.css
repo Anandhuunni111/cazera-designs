@@ -1,0 +1,59 @@
+/* Cazera Designs page CSS: only what sits inside a visual and the kit lacks */
+
+/* the hero's AI ground: the grid-pulse effect behind the split hero (the brief asks for it) */
+.hero.ground-inverse { position: relative; isolation: isolate; }
+.hero.ground-inverse > canvas.fx-canvas { z-index: -1 !important; top: var(--nav) !important; height: calc(100% - var(--nav)) !important; }
+.hero__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* tool icons: real full-colour marks in a quiet row */
+.tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--s-4); list-style: none; margin: 0; padding: 0; }
+.tools li { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--card, var(--p-bg)); font-weight: 500; min-height: 64px; }
+.tools img { width: 28px; height: 28px; flex: none; }
+
+/* service cards: a row of tool marks in the panel */
+.svc .panel { --p-h: 96px; background: var(--p-surface); display: flex; align-items: center; gap: var(--s-4); padding: var(--s-5); }
+.svc .panel img { width: 36px; height: 36px; }
+.svc .panel .k { font: 500 var(--t-small)/1.3 var(--font-text); color: var(--muted); margin-left: auto; text-align: right; }
+
+/* the process pictures are UI drawings of the work, shown whole */
+.mo-pc__visual img { background: var(--p-surface); }
+
+/* the contact hero holds the form beside the words */
+.hero .form { background: var(--p-bg); color: var(--p-ink); border-radius: var(--r-lg); padding: var(--s-6); }
+.hero .form .field label { color: var(--p-ink); }
+.form select, .form textarea { font: 16px/1.5 var(--font-text); width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--p-bg); color: var(--p-ink); }
+.form textarea { min-height: 112px; resize: vertical; }
+
+/* chat assistant (kept from the brief: it answers common questions and takes an enquiry) */
+.cb-btn { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 30; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 20px 0 16px; border-radius: 999px; border: 0; background: var(--p-ink); color: var(--p-bg); font: 500 15px/1 var(--font-text); cursor: pointer; box-shadow: 0 8px 24px rgba(11,11,12,.22); }
+.cb-btn i { width: 9px; height: 9px; border-radius: 50%; background: var(--p-accent); }
+.cb-btn:hover { background: var(--p-accent); }
+.cb-btn:hover i { background: #fff; }
+.cb { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: 84px; z-index: 31; width: min(380px, calc(100vw - 32px)); height: min(560px, calc(100svh - 110px)); display: none; grid-template-rows: auto minmax(0,1fr) auto auto; background: var(--p-bg); color: var(--p-ink); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; box-shadow: 0 20px 50px rgba(11,11,12,.25); }
+.cb.on { display: grid; }
+.cb-hd { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; background: var(--p-inv-bg); color: var(--p-inv-ink); }
+.cb-hd b { display: block; font-weight: 500; font-size: 15px; }
+.cb-hd small { color: var(--p-inv-muted); font-size: 13px; }
+.cb-x { margin-left: auto; width: 44px; height: 44px; border-radius: var(--r-sm); border: 0; background: transparent; color: inherit; font-size: 24px; cursor: pointer; }
+.cb-log { overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--p-surface); }
+.m { max-width: 86%; padding: 10px 14px; border-radius: 14px; font-size: 15px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.m.bot { align-self: flex-start; background: var(--p-bg); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.m.me { align-self: flex-end; background: var(--p-ink); color: var(--p-bg); border-bottom-right-radius: 4px; }
+.m a { color: var(--p-accent); font-weight: 500; }
+.cb-q { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px; border-top: 1px solid var(--line); }
+.cb-q button { flex: none; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--p-bg); color: var(--p-ink); font: 500 14px var(--font-text); cursor: pointer; }
+.cb-q button:hover { border-color: var(--p-ink); }
+.cb-in { display: flex; gap: 8px; padding: 10px 12px 12px; margin: 0; }
+.cb-in input { flex: 1; min-height: 44px; border-radius: var(--r-sm); border: 1px solid var(--line); padding: 0 14px; font: 16px var(--font-text); background: var(--p-bg); color: var(--p-ink); }
+.cb-in button { width: 44px; height: 44px; border-radius: var(--r-sm); border: 0; background: var(--p-accent); color: #fff; cursor: pointer; flex: none; font-size: 16px; }
+@media (max-width: 639px) {
+  .svc .panel { --p-h: 72px; padding: var(--s-4); }
+  .cb { left: 8px; right: 8px; width: auto; bottom: 80px; height: calc(100svh - 96px); }
+  .cb-btn span { display: none; }
+  .cb-btn { padding: 0 18px; bottom: calc(var(--bar, 0px) + 12px); }
+  .cb { bottom: calc(var(--bar, 0px) + 76px); height: calc(100svh - var(--bar, 0px) - 96px); }
+  .hero .form { padding: var(--s-5); }
+}
+
+/* a row's second line sits under its name */
+.rows__name small { display: block; margin-top: 2px; font-size: var(--t-small); color: var(--p-muted); }

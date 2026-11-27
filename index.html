@@ -11,7 +11,8 @@
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="color-scheme" content="dark">
 <!-- <link rel="canonical" href="https://[the client's domain]/"> -->
 <meta name="site-kind" content="other">
 <meta name="page-type" content="service">
@@ -26,10 +27,10 @@
 <link rel="stylesheet" href="assets/icons/icon.css">
 <style>
 :root {
-  --p-bg: #ffffff; --p-surface: #f3f3f3; --p-ink: #0b0b0c; --p-muted: #5c5f66;
-  --p-accent: #d7141a; --p-accent-ink: #ffffff; --p-action: #d7141a; --p-action-ink: #ffffff;
-  --p-inv-bg: #0b0b0c; --p-inv-surface: #181819; --p-inv-ink: #ffffff; --p-inv-muted: #979798;
-  --p-inv-accent: #d7141a; --p-inv-accent-ink: #ffffff; --p-inv-action: #d7141a; --p-inv-action-ink: #ffffff;
+  --p-bg: #0a0a0b; --p-surface: #151517; --p-ink: #f4f4f5; --p-muted: #a1a3aa;
+  --p-accent: #e3191f; --p-accent-ink: #ffffff; --p-action: #e3191f; --p-action-ink: #ffffff;
+  --p-inv-bg: #000000; --p-inv-surface: #121214; --p-inv-ink: #ffffff; --p-inv-muted: #a1a3aa;
+  --p-inv-accent: #e3191f; --p-inv-accent-ink: #ffffff; --p-inv-action: #e3191f; --p-inv-action-ink: #ffffff;
   --font-display: "Figtree", system-ui, sans-serif;
   --font-text: "Figtree", system-ui, sans-serif;
   --display-weight: 400;
@@ -133,6 +134,15 @@
             </g>
           </g>
         </svg>
+        <div class="bot-chat">
+          <p class="bot-chat__a" id="botA" role="status" aria-live="polite">Hi! I’m the Cazera robot. Ask me about websites, SEO or ads.</p>
+          <form class="bot-chat__f" id="botF">
+            <label class="bot-chat__l" for="botI">Ask the robot</label>
+            <input id="botI" name="q" autocomplete="off" placeholder="Ask me: how much is a website?">
+            <button type="submit" aria-label="Send to the robot"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 13V3.5M3.8 7.5 8 3.3l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </form>
+          <div class="bot-chat__q"><button type="button" data-ask="What services do you offer?">Services</button><button type="button" data-ask="How much does a website cost?">Pricing</button><button type="button" data-ask="How long does it take?">Timeline</button><button type="button" data-play>Play with me</button></div>
+        </div>
       </div>
     </div></div>
   </section>

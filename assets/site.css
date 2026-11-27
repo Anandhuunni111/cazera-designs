@@ -228,3 +228,74 @@
 .game__close:hover { color: var(--p-ink); }
 @media (max-width: 639px) { .game__x { padding: 0 10px; } .game__task { display: none; } }
 @media (prefers-reduced-motion: reduce) { .robo .r-zzz text, .robo[data-mood="love"] .r-love, .robo.is-talking .r-m--talk { animation: none; } }
+
+/* ---- black theme touches ---- */
+html { color-scheme: dark; }
+.hero:not(.ground-inverse) .hero__media img { background: #151517; border-radius: var(--r-lg); }
+.bgfx i { opacity: .09; }
+.bgfx i.is-red { opacity: .22; }
+.play-btn { background: #151517; border-color: #2a2a2e; color: #f4f4f5; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.cb-btn { background: #f4f4f5; color: #0a0a0b; }
+.cb-btn:hover { background: var(--p-accent); color: #fff; }
+.cb-hd { background: #000; }
+.m.me { background: var(--p-accent); color: #fff; }
+.game { background: rgba(0,0,0,.35); }
+.game__hud { background: #151517; border: 1px solid #2a2a2e; }
+.game__end { background: #151517; border: 1px solid #2a2a2e; }
+.buddy__say, .bot-say { color: #fff; }
+
+/* ---- the big close button in the game ---- */
+.game__bigx { position: fixed; top: calc(var(--nav) + 12px); right: max(16px, env(safe-area-inset-right)); z-index: 4; width: 56px; height: 56px; border-radius: 50%; border: 2px solid #fff; background: var(--p-accent); color: #fff; font: 400 34px/1 var(--font-text); cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,.45); display: grid; place-items: center; transition: transform .2s; }
+.game__bigx:hover { transform: scale(1.08) rotate(90deg); }
+@media (max-width: 639px) { .game__hud { left: 16px; transform: none; } .game__bigx { width: 48px; height: 48px; font-size: 28px; } }
+
+/* ---- the invite bubble can be tapped to play ---- */
+.buddy.is-invite .buddy__say { pointer-events: auto; cursor: pointer; animation: invite 1s ease-in-out infinite alternate; }
+@keyframes invite { to { transform: translateX(-50%) scale(1.06); } }
+
+/* ---- thinking: eyes look up and aside, one brow raised, a small mouth ---- */
+.robo[data-mood="thinking"] .r-eye { --ex: .92; --ey: .92; --edy: -12px; }
+.robo[data-mood="thinking"] .r-brow { opacity: .85; }
+.robo[data-mood="thinking"] .r-brow--l { transform: translateY(-4px) rotate(-8deg); }
+.robo[data-mood="thinking"] .r-brow--r { transform: translateY(-14px) rotate(10deg); }
+.robo[data-mood="thinking"] .r-m--smile { opacity: 0; }
+.robo[data-mood="thinking"] .r-m--flat { opacity: 1; transform: translateX(14px) scale(.7); }
+.robo[data-mood="thinking"] .bot__eyes { transform: translate(18px, -6px) !important; transition: transform .4s cubic-bezier(.34,1.4,.5,1); }
+
+/* ---- chat with the robot, in the home hero ---- */
+.hero__bot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-4); }
+.hero__bot .bot { flex: 1 1 auto; min-height: 0; max-height: 470px; width: auto; max-width: 100%; }
+.bot-chat { width: min(460px, 100%); display: grid; gap: 10px; }
+.bot-chat__a { position: relative; margin: 0; padding: 14px 16px; border-radius: 16px; background: #151517; border: 1px solid #2a2a2e; color: #f4f4f5; font-size: 16px; line-height: 1.5; min-height: 52px; white-space: normal; }
+.bot-chat__a::before { content: ""; position: absolute; left: 50%; top: -8px; margin-left: -8px; width: 16px; height: 16px; background: #151517; border-left: 1px solid #2a2a2e; border-top: 1px solid #2a2a2e; transform: rotate(45deg); }
+.bot-chat__a a { color: #ff5a5f; font-weight: 500; }
+.bot-chat__f { display: flex; gap: 8px; margin: 0; }
+.bot-chat__l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.bot-chat__f input { flex: 1; min-height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid #2a2a2e; background: #000; color: #f4f4f5; font: 16px var(--font-text); }
+.bot-chat__f input:focus { outline: 2px solid var(--p-accent); outline-offset: 1px; border-color: transparent; }
+.bot-chat__f button { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--p-accent); color: #fff; cursor: pointer; display: grid; place-items: center; }
+.bot-chat__q { display: flex; flex-wrap: wrap; gap: 6px; }
+.bot-chat__q button { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #2a2a2e; background: transparent; color: #d6d7db; font: 500 14px var(--font-text); cursor: pointer; }
+.bot-chat__q button:hover { border-color: var(--p-accent); color: #fff; }
+.dots { display: inline-flex; gap: 5px; align-items: center; height: 22px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: #a1a3aa; animation: dot 1s ease-in-out infinite; }
+.dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 0%, 100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } }
+@media (max-width: 1023px) { .hero__bot .bot { max-height: 340px; } }
+@media (max-width: 639px) { .hero__bot { min-height: 0; } .hero__bot .bot { max-height: 260px; } .hero__bot .bot-say { display: none; } }
+
+/* keep the robot's bubble on screen at the edges */
+.buddy.is-edge-l .buddy__say { left: 0; transform: translateX(0) scale(.6); transform-origin: 20% 100%; }
+.buddy.is-edge-l.is-say .buddy__say { transform: translateX(0) scale(1); }
+.buddy.is-edge-l .buddy__say::after { left: 28px; }
+.buddy.is-edge-r .buddy__say { left: auto; right: 0; transform: translateX(0) scale(.6); transform-origin: 80% 100%; }
+.buddy.is-edge-r.is-say .buddy__say { transform: translateX(0) scale(1); }
+.buddy.is-edge-r .buddy__say::after { left: auto; right: 22px; }
+.buddy.is-edge-l.is-invite .buddy__say, .buddy.is-edge-r.is-invite .buddy__say { animation: none; }
+@media (max-width: 639px) {
+  .hero__bot .bot { height: 250px; width: auto; flex: none; }
+  .play-btn { left: auto; right: calc(max(16px, env(safe-area-inset-right)) + 68px); }
+}
+@media (max-width: 639px) {
+  .hero__media.hero__bot { height: auto !important; max-height: none !important; aspect-ratio: auto !important; justify-content: flex-start; margin-top: var(--s-6); overflow: visible; }
+}

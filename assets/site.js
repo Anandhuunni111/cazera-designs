@@ -17,6 +17,13 @@ const kb = [
   { k: ['about', 'who', 'team', 'company'], a: 'Read about the studio on the <a href="about.html">about page</a>.' },
   { k: ['thank', 'thanks', 'ok', 'great', 'cool'], a: 'You are welcome. Anything else I can help with?' }
 ];
+// the same answers power the hero chat with the robot
+window.cazeraAnswer = raw => {
+  const s = ' ' + raw.toLowerCase().replace(/[^a-z0-9 -]/g, ' ') + ' ';
+  let best = null, score = 0;
+  for (const e of kb) { const n = e.k.filter(k => s.includes(' ' + k)).length; if (n > score) { score = n; best = e; } }
+  return best;
+};
 const cb = $('cb'), cbBtn = $('cbBtn'), log = $('cbLog'), input = $('cbI');
 if (cb && cbBtn) {
   let lead = null;
@@ -239,6 +246,7 @@ b.innerHTML = `<div class="buddy__say"></div><div class="buddy__in"><svg class="
 </svg></div>`;
 document.body.appendChild(b);
 const say = b.querySelector('.buddy__say'), eyes = b.querySelector('.buddy__eyes');
+say.addEventListener('click', () => { if (b.classList.contains('is-invite')) { b.classList.remove('is-say', 'is-invite'); Game.start(); } });
 const size = () => ({ w: b.offsetWidth, h: b.offsetHeight });
 let x = 20, y = innerHeight - 120, tx = x, ty = y, px = innerWidth / 2, py = innerHeight / 2, sayT = 0, greeted = false, game = false, visible = false;
 const clampX = v => Math.max(6, Math.min(innerWidth - size().w - 6, v));
@@ -256,8 +264,11 @@ const aim = (cx, cy) => {
   px = cx; py = cy;
   const { w, h } = size();
   if (game) { tx = clampX(cx - w / 2); ty = clampY(cy - h * 0.55); return; }
-  const gap = 70, dx = cx - (x + w / 2), dy = cy - (y + h / 2), d = Math.hypot(dx, dy) || 1;
-  tx = clampX(cx - w / 2 - (dx / d) * gap); ty = clampY(cy - h / 2 - (dy / d) * gap);
+  // keep to the side: along the foot of the screen, about 260px to one side of the pointer, never on top of it
+  const side = cx > innerWidth / 2 ? -1 : 1;
+  const phone = innerWidth < 640;
+  tx = Math.max(phone ? 66 : 6, Math.min(innerWidth - w - (phone ? 66 : 400), cx - w / 2 + side * 260));
+  ty = clampY(innerHeight - h - (phone ? 76 : 18));
 };
 addEventListener('pointermove', e => aim(e.clientX, e.clientY), { passive: true });
 addEventListener('pointerdown', e => { if (!b.contains(e.target)) aim(e.clientX, e.clientY); }, { passive: true });
@@ -266,7 +277,7 @@ let walking = false, vx = 0, vy = 0, lean = 0, ex = 0, ey = 0;
 const svgEl = b.querySelector('svg');
 const tick = () => {
   // a soft spring: it speeds up, glides and settles instead of snapping
-  const k = game ? 0.05 : 0.028, damp = game ? 0.8 : 0.84;
+  const k = game ? 0.09 : 0.028, damp = game ? 0.76 : 0.84;
   vx = (vx + (tx - x) * k) * damp; vy = (vy + (ty - y) * k) * damp;
   if (still) { x = tx; y = ty; vx = vy = 0; } else { x += vx; y += vy; }
   const sp = Math.hypot(vx, vy);
@@ -276,6 +287,7 @@ const tick = () => {
   lean += (Math.max(-9, Math.min(9, vx * 1.4)) - lean) * 0.12;
   svgEl.style.transform = `rotate(${lean.toFixed(2)}deg)`;
   b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+  b.classList.toggle('is-edge-l', x < 110); b.classList.toggle('is-edge-r', x > innerWidth - 190);
   const r = { x: x + size().w / 2, y: y + size().h * 0.3 };
   const flip = b.classList.contains('is-left') ? -1 : 1;
   ex += ((Math.max(-1, Math.min(1, (px - r.x) / 300)) * 30 * flip) - ex) * 0.15;
@@ -298,17 +310,24 @@ return {
   talk, jump,
   happy() { Mood.set(svgEl, 'happy', 2200); },
   mood(m, ms) { Mood.set(svgEl, m, ms); },
+  invite() {
+    if (game || !visible) return false;
+    jump(); Mood.set(svgEl, 'happy', 4000);
+    say.innerHTML = 'Hi! Play with me? 🎮'; b.classList.add('is-say', 'is-invite'); clearTimeout(sayT);
+    sayT = setTimeout(() => b.classList.remove('is-say', 'is-invite'), 6000);
+    return true;
+  },
   setGame(on) { game = on; b.classList.toggle('is-game', on); show(visible); if (on) { const { w, h } = size(); x = clampX(innerWidth / 2 - w / 2); y = clampY(innerHeight / 2 - h / 2); tx = x; ty = y; } }
 };
 })();
 
 // the game: "Spark catch". Walk the robot into the red sparks: catch 10 in 30 seconds; a gold star counts 3.
 const Game = (() => {
-const DUR = 30, GOAL = 10;
+const DUR = 20, GOAL = 10;
 let layer = null, sparks = [], score = 0, left = DUR, timer = 0, spawnT = 0, on = false;
 const ui = document.createElement('div');
 ui.className = 'game'; ui.hidden = true;
-ui.innerHTML = `<div class="game__hud" role="status" aria-live="polite"><span class="game__task">Task: catch <b>${GOAL}</b> sparks</span><span class="game__score">0</span><span class="game__time">${DUR}s</span><button type="button" class="game__x" aria-label="Close the game"><span aria-hidden="true">×</span> Close game</button></div>
+ui.innerHTML = `<button type="button" class="game__bigx" aria-label="Close the game">×</button><div class="game__hud" role="status" aria-live="polite"><span class="game__task">Task: catch <b>${GOAL}</b> sparks</span><span class="game__score">0</span><span class="game__time">${DUR}s</span><button type="button" class="game__x" aria-label="Close the game"><span aria-hidden="true">×</span> Close game</button></div>
 <div class="game__end" hidden><h2 class="game__title">You caught 0 sparks</h2><p class="game__msg"></p><div class="btn-row"><button type="button" class="btn btn--secondary game__again">Play again</button><a class="btn btn--primary" href="contact.html#quote">Get a free quote</a></div><button type="button" class="game__close">Close game</button></div>`;
 document.body.appendChild(ui);
 const $q = s => ui.querySelector(s);
@@ -321,8 +340,8 @@ const spawn = () => {
   ui.appendChild(el);
   const s = { el, x: sx, y: sy, v: gold ? 3 : 1, born: performance.now() };
   sparks.push(s);
-  setTimeout(() => { if (sparks.includes(s)) { sparks = sparks.filter(z => z !== s); el.classList.add('is-gone'); setTimeout(() => el.remove(), 300); } }, gold ? 3200 : 5200);
-  spawnT = setTimeout(spawn, 650 + Math.random() * 450);
+  setTimeout(() => { if (sparks.includes(s)) { sparks = sparks.filter(z => z !== s); el.classList.add('is-gone'); setTimeout(() => el.remove(), 300); } }, gold ? 2200 : 3400);
+  spawnT = setTimeout(spawn, 380 + Math.random() * 260);
 };
 const end = () => {
   on = false; clearInterval(timer); clearTimeout(spawnT);
@@ -345,6 +364,7 @@ const start = () => {
 const stop = () => { on = false; clearInterval(timer); clearTimeout(spawnT); sparks.forEach(s => s.el.remove()); sparks = []; ui.hidden = true; document.documentElement.classList.remove('is-gaming'); Robo.setGame(false); };
 $q('.game__x').addEventListener('click', stop);
 $q('.game__close').addEventListener('click', stop);
+$q('.game__bigx').addEventListener('click', stop);
 $q('.game__again').addEventListener('click', start);
 $q('.game__end .btn--primary').addEventListener('click', stop);
 addEventListener('keydown', e => { if (e.key === 'Escape' && !ui.hidden) stop(); });
@@ -398,5 +418,41 @@ if (r && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const wake = () => { if (Mood.get(r) === 'sleepy') Mood.set(r, 'surprised', 900); last = performance.now(); };
   addEventListener('pointermove', wake, { passive: true }); addEventListener('pointerdown', wake, { passive: true }); addEventListener('scroll', wake, { passive: true });
   setInterval(() => { if (performance.now() - last > 14000 && Mood.get(r) === 'idle' && !document.documentElement.classList.contains('is-gaming')) Mood.set(r, 'sleepy'); }, 2000);
+}
+}
+
+// the robot invites people to play: once after a short while, again later if they ignore it
+{
+let tries = 0;
+const ask = () => { if (tries > 2 || document.documentElement.classList.contains('is-gaming')) return; if (Robo.invite()) tries++; setTimeout(ask, 45000); };
+setTimeout(ask, 12000);
+}
+
+// the home page chat with the robot: it thinks, then answers with a face to match
+{
+const f = document.getElementById('botF'), a = document.getElementById('botA'), i = document.getElementById('botI'), bot = document.getElementById('bot');
+if (f && a && bot) {
+  let busy = 0;
+  const ask = q => {
+    q = q.trim(); if (!q) return;
+    clearTimeout(busy);
+    Mood.set(bot, 'thinking'); a.classList.add('is-thinking'); a.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
+    busy = setTimeout(() => {
+      a.classList.remove('is-thinking');
+      const s = q.toLowerCase();
+      let text, mood = 'happy';
+      if (/play|game/.test(s)) { text = 'Yes! Let’s play. Catch the red sparks with me 🎮'; Mood.set(bot, 'love', 1800); a.innerHTML = text; setTimeout(() => Game.start(), 900); return; }
+      if (/quote|price|cost|how much|budget/.test(s) && !/time|long/.test(s)) mood = 'happy';
+      const hit = window.cazeraAnswer ? window.cazeraAnswer(q) : null;
+      if (hit) { text = hit.a; if (/thank|great|cool/.test(s)) mood = 'love'; }
+      else if (/bad|sad|angry|hate|problem|broken|not working/.test(s)) { text = 'Oh no, that sounds hard. Tell us about it on the <a href="contact.html#quote">quote form</a> and a person will help.'; mood = 'sad'; }
+      else { text = 'Hmm, I’m not sure about that one. A person on the team can answer it: <a href="contact.html#quote">ask here</a>.'; mood = 'sad'; }
+      a.innerHTML = text.replace(/\n/g, '<br>');
+      Mood.set(bot, mood, 3200);
+    }, 900 + Math.random() * 500);
+  };
+  f.addEventListener('submit', e => { e.preventDefault(); ask(i.value); i.value = ''; });
+  document.querySelectorAll('[data-ask]').forEach(btn => btn.addEventListener('click', () => ask(btn.dataset.ask)));
+  i.addEventListener('focus', () => { if (Mood.get(bot) === 'idle' || Mood.get(bot) === 'sleepy') Mood.set(bot, 'happy', 1500); });
 }
 }
